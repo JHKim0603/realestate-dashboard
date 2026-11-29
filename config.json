@@ -35,7 +35,7 @@
     "monthsBack": 72
   },
 
-  "//ecos": "한국은행 ECOS 통계. code/item1/item2 는 StatisticSearch 호출 경로에 그대로 들어갑니다.",
+  "//ecos": "한국은행 ECOS 통계. code/item1/item2 는 StatisticSearch 호출 경로에 그대로 들어갑니다. hloan.* 은 예금은행 지역별 가계대출(151Y003)의 주택관련대출(11110A0), 지역 X00 전국·A00 서울·B00 부산(2026-11-29 17차, 가계대출 흐름). 전에 쓰던 hloan(예금취급기관 전국, 151Y005 11100A0)은 서울·부산과 기준이 달라 뺐다.",
   "ecos": [
     { "key": "mortgage", "name": "예금은행 주택담보대출 금리(신규취급액)", "unit": "%", "code": "121Y006", "item1": "BECBLA0302" },
     { "key": "baseRate", "name": "한국은행 기준금리", "unit": "%", "code": "722Y001", "item1": "0101000" },
@@ -48,7 +48,10 @@
     { "key": "csi.all", "name": "주택가격전망 CSI(전체)", "unit": "", "code": "511Y002", "item1": "FMFB", "item2": "99988" },
     { "key": "houses.seoul", "name": "주택 수(주택보유수, 서울)", "unit": "천호", "code": "901Y106", "item1": "HSEO", "cycle": "A" },
     { "key": "houses.busan", "name": "주택 수(주택보유수, 부산)", "unit": "천호", "code": "901Y106", "item1": "HBUS", "cycle": "A" },
-    { "key": "hloan", "name": "주택관련대출 잔액(예금취급기관, 전국)", "unit": "십억원", "code": "151Y005", "item1": "11100A0" }
+    { "key": "hloan.seoul", "name": "주택관련대출 잔액(예금은행, 서울)", "unit": "십억원", "code": "151Y003", "item1": "11110A0", "item2": "A00" },
+    { "key": "hloan.busan", "name": "주택관련대출 잔액(예금은행, 부산)", "unit": "십억원", "code": "151Y003", "item1": "11110A0", "item2": "B00" },
+    { "key": "hloan.nation", "name": "주택관련대출 잔액(예금은행, 전국)", "unit": "십억원", "code": "151Y003", "item1": "11110A0", "item2": "X00" },
+    { "key": "jeonseLoan", "name": "전세자금대출 잔액(예금은행, 전국)", "unit": "십억원", "code": "151Y005", "item1": "1120094" }
   ],
   "//ecosCycle": "cycle 이 A 인 항목은 연간 통계라 연도(2024)로 받고 저장한다. 미분양 비율의 분모로 쓴다.",
   "ecosMonths": 72,

@@ -537,6 +537,11 @@ def mail_b(L):
     return [(k, re.sub(r'<b class="(\w*)">', lambda m: f'<b style="color:{cmap[m.group(1)]}">' if m.group(1) in cmap else "<b>", v)) for k, v in L]
 
 
+def has_key(g):
+    """요즘 이슈에 핵심 이슈 줄(SUMMARY.issues[g].key)이 있는지. 있으면 흐름 정리의 뉴스 줄은 같은 말이라 뺀다(2026-11-29 17차)."""
+    return bool(((SUM.get("issues") or {}).get(g) or {}).get("key"))
+
+
 def brief_block():
     """대시보드 맨 위 카드의 국면·문장과 '판단 근거'의 문장(화면이 계산해 페이지에 남긴 요약)."""
     if not SUM.get("cities"):
@@ -557,9 +562,12 @@ def brief_block():
         out += card(f'<div style="font-size:13px;font-weight:800;color:{CITY_COL[c]}">{esc(x["name"])} 아파트</div>'
                     f'<div style="font-size:22px;font-weight:800;color:{col};letter-spacing:-0.4px;margin-top:2px">{esc(x["word"])}</div>'
                     + (f'<div style="font-size:14.5px;font-weight:700;color:{INK};line-height:1.55;margin-top:4px">{con}</div>' if con else "")
-                    + f'<div style="font-size:13px;color:{INK3 if con else INK2};line-height:1.6;margin:2px 0 6px">{ev}</div>{bullets(mail_b(notes + x["bullets"]))}{past_html(x)}', DIR_BAR.get(d))
+                    + f'<div style="font-size:13px;color:{INK3 if con else INK2};line-height:1.6;margin:2px 0 6px">{ev}</div>{bullets(mail_b(notes + [b for b in x["bullets"] if not (b[0] == "뉴스" and has_key(c))]))}{past_html(x)}', DIR_BAR.get(d))
     if SUM.get("common"):
-        out += sec("전국과 금리") + card(bullets(SUM["common"]))
+        # 가계대출 줄은 화면의 가계대출 흐름 카드가 만든 문장(SUMMARY.loan.mail, 2026-11-29 17차)
+        ln = (SUM.get("loan") or {}).get("mail")
+        com = [b for b in SUM["common"] if not (b[0] == "전국 뉴스" and has_key("nation"))]
+        out += sec("전국과 금리") + card(bullets(com + ([("가계대출", esc(ln))] if ln else [])))
     return out
 
 
@@ -597,7 +605,11 @@ def issue_news_block():
         x = iss.get(g)
         col = CITY_COL.get(g, INK)
         body += f'<div style="font-size:14px;font-weight:800;color:{col};margin:{0 if i_g == 0 else 14}px 0 2px">{title}</div>'
-        if x:
+        if x and x.get("key"):
+            # 핵심 이슈 3줄(고도화 4단계, 2026-11-29): 화면 화두 카드와 같은 주제·관련 지수(SUMMARY.issues[g].key)
+            body += "".join(f'<div style="font-size:13.5px;color:{INK2};line-height:1.6;margin-top:3px"><b style="color:{INK}">{esc(k["name"])}</b> {esc(k["news"])}'
+                            + (f' {esc(k["idx"])}' if k.get("idx") else "") + "</div>" for k in x["key"])
+        elif x:
             body += f'<div style="font-size:13.5px;color:{INK2};line-height:1.6">{esc(x["line"])}</div>'
         if g in ("seoul", "busan"):
             body += img(f"timeline-{g}.png", 600, f"{title} 주간 변동률과 주별 이슈")
@@ -608,12 +620,17 @@ def issue_news_block():
             body += (f'<div style="font-size:13.5px;line-height:1.5;margin:4px 0"><a href="{esc(i["u"])}" style="color:{INK};text-decoration:none">{esc(t_)}</a> '
                      f'<span style="color:{INK3};font-size:12px">{esc(i.get("s", ""))} · {esc(i.get("d", ""))}</span></div>')
     body += (f'<div style="font-size:12px;color:{INK3};margin-top:8px;line-height:1.6">구글 뉴스에서 서울, 부산, 전국 정책 기사를 검색했고 사건·사고 기사는 뺐습니다. '
-             f'주제와 논조는 제목의 단어로 센 대략값입니다. 그림의 위 칸은 주간 변동률이고, 아래 칸은 그 주에 직전 4주 평균보다 가장 많이 늘어난 주제입니다. '
+             f'주제는 제목의 단어로 센 대략값이고, 관련 지수는 그 주제와 이어지는 지수의 지금 값입니다. 그림의 위 칸은 주간 변동률이고, 아래 칸은 그 주에 직전 4주 평균보다 가장 많이 늘어난 주제입니다. '
              f'검색어에 \'전세\'가 들어 있어 전세·월세 기사는 어느 주에나 많이 잡힙니다.</div>')
     return sec("요즘 이슈") + card(body)
 
 
 def schedule_block():
+    sch = SUM.get("sched")
+    if sch:   # 화면이 만든 일정과 이번에 볼 점(고도화 4단계, 2026-11-29). 화면 '다가오는 일정' 카드와 같은 문장.
+        return "".join(f'<div style="margin-top:{0 if i == 0 else 9}px"><div style="color:{INK}">{esc(o["n"])} <b>{esc(o["w"])}</b></div>'
+                       + (f'<div style="font-size:13px;color:{INK2};line-height:1.6;margin-top:1px">{esc(o["why"])}</div>' if o.get("why") else "") + "</div>"
+                       for i, o in enumerate(sch))
     now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
     dn = "월화수목금토일"
     d = now.date() + dt.timedelta(days=(3 - now.weekday()) % 7 or 7)
@@ -643,7 +660,8 @@ def status_block():
 # .last-mail-state.json(워크플로가 실제 발송 뒤에만 커밋)에 남기고, 새 주간 조사가 들어온 날은 전체 요약, 그 밖의 날은 '오늘 달라진 것'과
 # 흐름 정리, 요즘 이슈, 일정만 담은 짧은 메일을 보낸다. 이번 메일의 상태는 mail-state.next.json 으로 남긴다.
 STATE_KEYS = [("mortgage", "주택담보대출 금리", lambda: E("mortgage")), ("csi", "주택가격전망 CSI", lambda: E("csi.seoul")),
-              ("trade", "거래량", lambda: M("trade:seoul")), ("unsold", "미분양", lambda: E("unsold.seoul")), ("jeonseRatio", "전세가율", lambda: M("jeonseRatio:seoul"))]
+              ("trade", "거래량", lambda: M("trade:seoul")), ("unsold", "미분양", lambda: E("unsold.seoul")), ("jeonseRatio", "전세가율", lambda: M("jeonseRatio:seoul")),
+              ("hloan", "가계대출", lambda: E("hloan.seoul"))]
 cur_state = {"week": wk_date, **{k: (f()[-1][0] if f() else None) for k, _, f in STATE_KEYS}}
 try:
     prev_state = json.loads((ROOT / ".last-mail-state.json").read_text(encoding="utf-8"))
@@ -683,7 +701,7 @@ def today_block():
             nd = now_k.date()
         L = [f"집값·전세 조사는 <b>{wk_lab}</b> 그대로입니다. 다음 발표는 {nd.month}/{nd.day}({DN[nd.weekday()]}) 14시입니다."]
     if prev_state:
-        new = [(k, nm) for k, nm, _ in STATE_KEYS if cur_state.get(k) and cur_state.get(k) != prev_state.get(k)]
+        new = [(k, nm) for k, nm, _ in STATE_KEYS if cur_state.get(k) and k in prev_state and cur_state.get(k) != prev_state.get(k)]
         if new:
             parts = [f"{int(cur_state[k][5:7])}월 {nm}" + (f"({mon_val(k)})" if mon_val(k) else "") for k, nm in new]
             L.append(f"새로 반영된 월간 통계는 {', '.join(parts)}입니다. 대시보드 지수 현황판에서 자세히 볼 수 있습니다.")
@@ -756,7 +774,7 @@ body = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name
 {issue_news_block()}
 {(sec("도시별 상세") + city_block("seoul") + city_block("busan") + korea_block()) if FULL else ""}
 {sec("다가오는 일정")}
-{card(f'<div style="font-size:13.5px;color:{INK2};line-height:1.8">{schedule_block()}</div>')}
+{card(f'<div style="font-size:13.5px;color:{INK2};line-height:1.6">{schedule_block()}</div>')}
 <tr><td style="padding:10px 2px 0;font-size:12px;color:{INK3};line-height:1.6;{P}">자료: 한국부동산원 R-ONE, 한국은행 ECOS, 구글 뉴스. 지도: {esc((G or {}).get("src", ""))}.
 '1년 동안 약 얼마'는 중위 매매가격에 1년 지수 변동률을 적용한 어림값입니다. 매일 아침 8시에 보내는 메일입니다. 집값·전세 통계는 매주 목요일에 새로 나와, 새 조사가 들어온 날은 전체 요약을, 그 밖의 날은 오늘 달라진 것과 뉴스, 일정을 짧게 보냅니다.</td></tr>
 </table></td></tr></table></body></html>"""

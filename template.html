@@ -594,6 +594,16 @@
   .hot a { display: block; font-size: 13px; color: var(--ink); text-decoration: none; line-height: 1.5; border-top: 1px dashed var(--grid); padding-top: 6px; margin-top: 2px; }
   .hot a:hover { color: var(--accent); text-decoration: underline; }
   .hot a small { color: var(--ink-3); font-size: 12px; }
+  /* 화두 카드의 관련 지수(2026-11-29 17차) */
+  .hot .hx { border-top: 1px dashed var(--grid); padding-top: 6px; margin-top: 2px; display: flex; flex-direction: column; gap: 3px; }
+  .hot .hxk { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+  .hot .hxr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .hot .hxr b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hot .hxr em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+  /* 가계대출 흐름 */
+  .pt.ln td:first-child { font-weight: 700; color: var(--ink); }
+  .pt.ln th:not(:first-child), .pt.ln td.n { text-align: right; }
+  .ln-s { margin: 8px 0 6px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
   .trows { max-width: 680px; }
 
   /* 맨 아래 */
@@ -605,8 +615,10 @@
   @media (max-width: 700px) { .terms { grid-template-columns: 1fr; } }
   .terms dt { font-weight: 750; color: var(--ink); }
   .terms dd { margin: 0 0 6px; }
-  .sch { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
-  .sch div { display: flex; justify-content: space-between; gap: 10px; }
+  .sch { display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+  .sch > div + div { border-top: 1px solid var(--grid); padding-top: 10px; }
+  .sch .sh { display: flex; justify-content: space-between; gap: 10px; }
+  .sch p { margin: 3px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
   .sch em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--ink-2); background: var(--raised); border-radius: 5px; padding: 1px 6px; margin-right: 6px; }
   .sch b { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .status { font-size: 12.5px; color: var(--ink-3); }
@@ -625,7 +637,7 @@
   </header>
   <nav class="jump" aria-label="바로 가기">
     <a href="#now">지금 집값</a><a href="#cycle">국면과 흐름</a><a href="#past">과거와 비교</a><a href="#score">지수 현황판</a><a href="#issues">요즘 이슈</a><a href="#korea">전국 지도</a><a href="#maps">서울·부산 지도</a><a href="#trend">구별 흐름</a>
-    <a href="#phase">거래와 심리</a><a href="#extra" data-x="supply">공급·미분양</a><a href="#extra" data-x="buyers">누가 사나·월세</a><a href="#extra" data-x="money">금리·자금</a><a href="#more">용어·일정</a>
+    <a href="#phase">거래와 심리</a><a href="#extra" data-x="supply">공급·미분양</a><a href="#extra" data-x="buyers">누가 사나·월세</a><a href="#extra" data-x="money">금리·자금</a><a href="#more">용어 풀이</a>
   </nav>
 
   <section id="now">
@@ -664,7 +676,7 @@
   </section>
 
   <section id="issues">
-    <div class="sec-h"><h2>요즘 이슈</h2><p>뉴스 제목을 주제별로 분류해 센 결과(구글 뉴스, 한 주 = 월~일)</p></div>
+    <div class="sec-h"><h2>요즘 이슈</h2><p>뉴스 주제와 관련 지수, 가계대출, 다가오는 일정. 뉴스는 구글 뉴스 제목을 주제별로 센 결과입니다(한 주 = 월~일).</p></div>
     <div class="card">
       <div class="card-h"><div class="k-head" id="isHead"></div>
         <div class="tools"><span class="asof" id="isAsof"></span><div class="seg" role="group" aria-label="뉴스 묶음" id="isSeg"><button type="button" data-g="seoul" class="on">서울</button><button type="button" data-g="busan">부산</button><button type="button" data-g="nation">전국·정책</button></div></div></div>
@@ -679,6 +691,11 @@
           <div><div class="map-t">주별 대표 기사<span>검색 상위 3건, 진한 칸은 4주 평균보다 5%p 넘게 늘어난 주제</span></div><div class="weeks" id="isWeeks"></div></div>
           <div><div class="map-t">최근 7일 기사<span>제목 아래 태그는 분류된 주제</span></div><div id="newsBox"></div><div class="note" id="newsNote"></div></div>
         </div></details>
+    </div>
+    <div class="row2" style="margin-top:14px">
+      <div class="card"><div class="card-h"><div><h3>가계대출 흐름</h3><div class="q">은행 주택관련대출이 얼마나 늘었나</div></div><div class="tools"><span class="asof" id="lnAsof"></span></div></div>
+        <div id="loanTop"></div><div class="legend" id="loanLeg"></div><div class="ch" id="loanCh"></div><div class="cap" id="loanCap"></div></div>
+      <div class="card"><div class="card-h"><div><h3>다가오는 일정</h3><div class="q">발표마다 이번에 볼 점</div></div></div><div class="sch" id="sched"></div></div>
     </div>
   </section>
 
@@ -772,7 +789,6 @@
 
   <section id="more">
     <div class="foldy"><details><summary>용어 풀이</summary><dl class="terms" id="terms"></dl></details></div>
-    <div class="foldy"><details open><summary>다가오는 일정</summary><div class="sch" id="sched"></div></details></div>
     <div class="foldy"><details><summary>아직 연결하지 않은 자료</summary><ul class="note" style="margin:0;padding-left:18px">
       <li>착공 실적(국토교통 통계누리, 인증키 필요)</li><li>입주 예정 물량(청약홈, 인증키 필요)</li>
       <li>구별 실거래가·신고가(국토교통부 실거래가, data.go.kr 활용신청 필요)</li><li>매물 수 증감(공개 API 없음)</li></ul></details></div>
@@ -906,7 +922,11 @@ function draw(c) {
   const lastMk = {};
   (opt.marks || []).forEach(m => { const x = X(m.t); if (x < PL + 4 || x > Wd - PR) return; const row = m.row || 0;
     g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${PT}" y2="${H - PB}" class="mk ${m.cls || ""}"/>`;
-    const hw = tw(m.label, 12) / 2 + 3; if (m.label && x - hw >= (row in lastMk ? lastMk[row] : -1e9)) { g += `<text x="${x.toFixed(1)}" y="${10 + row * 12}" text-anchor="middle" class="mk-lb ${m.cls || ""}">${esc(m.label)}</text>`; lastMk[row] = x + hw; } });
+    // 이름표는 선 가운데에 두되 그림 양 끝을 넘으면 안쪽으로 민다(화살표·삼각형은 tw 어림보다 넓어 4px 더 둔다).
+    // 좁은 화면에서는 이어진 금리 변경을 처음과 끝만 적는다(▲2.75→3.00→3.25 → ▲2.75→3.25). 길게 두면 앞 이름표와 겹쳐 빠졌다.
+    const lab = narrow && m.label ? m.label.replace(/→.*→/, "→") : m.label;
+    const hw = tw(lab, 12) / 2 + 3, lx = Math.min(Math.max(x, hw + 2), Wd - hw - 4);
+    if (lab && lx - hw >= (row in lastMk ? lastMk[row] : -1e9)) { g += `<text x="${lx.toFixed(1)}" y="${10 + row * 12}" text-anchor="middle" class="mk-lb ${m.cls || ""}">${esc(lab)}</text>`; lastMk[row] = lx + hw; } });
   for (let v = lo; v <= hi + step / 1e6; v += step) {
     const vv = Math.abs(v) < step / 1e6 ? 0 : v, y = Y(vv).toFixed(1);
     g += `<line x1="${PL}" x2="${Wd - PR}" y1="${y}" y2="${y}" class="gl"/><text x="${PL - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end" class="ax">${esc(yf(vv))}</text>`;
@@ -1176,10 +1196,19 @@ function pastOf(city) {
 }
 const PAST = { seoul: pastOf("seoul"), busan: pastOf("busan") };
 // 정책·금리 발표 목록: 기준금리 변경(config.rateChanges, 그 뒤는 수집 스크립트가 쌓은 ecos.baseRateChg)과 대책(policyHistory + policies)
-function evList() {
+// 기준금리 변경일: config.rateChanges(2012~2026-08)와 수집 스크립트가 일별 값에서 찾아 쌓은 ecos.baseRateChg. '과거와 비교', 이슈의 관련 지수,
+// 판단 근거의 금리 줄, 그래프의 기준금리 표시선, 다가오는 일정이 같이 쓴다(2026-11-29 17차). 월간 값만 보면 11/26 인상(3.25%)이 다음 달 통계가 나올 때까지 빠졌다.
+function rateList() {
   const rc = (D.meta.rateChanges || []).map(r => ({ ...r })), lastD = rc.length ? rc[rc.length - 1].date : "";
   let prev = rc.length ? rc[rc.length - 1].to : null;
   E("baseRateChg").filter(([d]) => d > lastD).forEach(([d, v]) => { if (has(prev) && v !== prev) rc.push({ date: d, from: prev, to: v }); prev = v; });
+  return rc;
+}
+const RC = rateList(), RATE = RC.length ? RC[RC.length - 1] : null;
+// 지금 기준금리: 변경일 자료가 월간 값보다 새로우면 그 값, 아니면 월간 값(일별 수집이 실패해 변경을 놓친 경우)
+const baseNow = () => { const m = E("baseRate"), mk = lastKey(m); return RATE && (!mk || RATE.date.slice(0, 7) >= mk) ? RATE.to : last(m); };
+function evList() {
+  const rc = RC;
   const ev = rc.map(r => ({ date: r.date, kind: r.to < r.from ? "인하" : "인상", label: `기준금리 ${r.from.toFixed(2)} → ${r.to.toFixed(2)}%` }));
   [...(D.meta.policyHistory || []), ...(D.meta.policies || [])].forEach(p => { if (p.kind) ev.push({ date: p.date, kind: p.kind, label: `${p.label} ${p.desc}` }); });
   return ev.sort((a, b) => a.date < b.date ? -1 : 1);
@@ -1465,6 +1494,20 @@ const nextThu = () => { const now = new Date(Date.now() + 9 * 3600e3), d = new D
 const wkAgo = (a, k) => a.length > k ? a[a.length - 1 - k][1] : null;
 // 100 기준 지수의 뜻: 반올림한 값이 100보다 크면 hi, 작으면 lo, 같으면 eq
 const at100 = (v, hi, lo, eq) => { if (!has(v)) return ""; const r = Math.round(v); return r > 100 ? hi : r < 100 ? lo : eq; };
+// ---- 가계대출(2026-11-29 17차, 고도화 4단계) ----------------------------------------------------------------
+// 한국은행 예금은행 지역별 가계대출(ECOS 151Y003)의 주택관련대출 잔액(십억원). 전국도 같은 예금은행 기준으로 받아 세 선을 견줄 수 있게 했다.
+// 전에는 예금취급기관 전국 합계(151Y005, 비은행 포함) 하나라 서울과 부산을 나눠 볼 수 없었다. 지수 현황판, 가계대출 흐름 카드, 메일이 같이 쓴다.
+const LOAN = { seoul: E("hloan.seoul"), busan: E("hloan.busan"), nation: E("hloan.nation") }, LNM = { seoul: "서울", busan: "부산", nation: "전국" };
+function loanOf(g) {
+  const a = LOAN[g] || [], n = a.length; if (n < 25) return null;   // 최근 1년과 그 전 1년 증가율에 25달이 필요
+  const v = i => a[n - 1 - i][1];
+  return { t: a[n - 1][0], bal: v(0), m1: v(0) - v(1), y: (v(0) / v(12) - 1) * 100, y0: (v(12) / v(24) - 1) * 100, i3: v(0) - v(3), p3: v(12) - v(15) };
+}
+// 십억원 → '1.2조 원'. 1조 원 아래는 100억 원 단위('1,000억 원'), 100억 원 아래는 10억 원 단위
+const joW = (v, sign) => { const a = Math.abs(v), s = sign ? (v > 0 ? "+" : v < 0 ? "−" : "") : "";
+  return s + (a >= 995 ? `${(a / 1000).toFixed(1)}조 원` : a >= 95 ? `${num(Math.round(a / 10) * 100)}억 원` : `${num(Math.round(a) * 10)}억 원`); };
+const yoyS = a => a.slice(12).map((p, i) => [p[0], (p[1] / a[i][1] - 1) * 100]);
+const mdiff = a => a.slice(1).map((p, i) => [p[0], (p[1] - a[i][1]) / 1000]);   // 한 달 증가액(조 원)
 function scoreCard() {
   const cities = ["seoul", "busan"], vals = a => a.map(p => p[1]), both = f => [f("seoul"), f("busan")];
   const S = c => W(`sale:${CITY[c].code}`), J = c => W(`jeonse:${CITY[c].code}`), B = c => W(`buy:${CITY[c].code}`), Rn = c => W(`rent:${CITY[c].code}`);
@@ -1576,7 +1619,7 @@ function scoreCard() {
       care: "대출 규제(LTV, DSR)는 반영하지 않은 비교용 값입니다.",
       chart: () => ({ monthly: true, series: two(ts(AFF.seoul.slice(-60)), ts(AFF.busan.slice(-60))), zero: true, yf: v => num(v), tf: v => `${num(v)}만 원`, label: "월 상환액" }) },
     { k: "mortgage", n: "주택담보대출 금리", src: "한국은행, 매월 하순(전국)", all: true,
-      cell: () => { const a = E("mortgage"), v = last(a), p = atAgo(a), b = last(E("baseRate"));
+      cell: () => { const a = E("mortgage"), v = last(a), p = atAgo(a), b = baseNow();
         return { v: has(v) ? `${v.toFixed(2)}%` : "–", vc: "", d: `${has(p) ? `1년 전 ${p.toFixed(2)}% · ` : ""}기준금리 ${has(b) ? b.toFixed(2) + "%" : "–"} · ${ymL(lastKey(a) || "0000-00")}` }; },
       sp: () => ({ all: spark(vals(E("mortgage").slice(-25))) }),
       what: "예금은행이 그 달 새로 내준 주택담보대출의 평균 금리입니다(신규취급액 기준).",
@@ -1584,17 +1627,15 @@ function scoreCard() {
       how: "오르면 같은 소득으로 빌릴 수 있는 돈이 줄어 매수 부담이 커집니다.",
       care: "실제 대출 금리는 은행, 상품, 신용도에 따라 다릅니다.",
       chart: () => ({ monthly: true, series: [{ name: "주담대", pts: ts(E("mortgage").slice(-60)), color: "--c-bronze" }, { name: "기준금리", pts: ts(E("baseRate").slice(-60)), color: "--c-nat", dash: true }], yf: v => `${v}%`, tf: v => `${v.toFixed(2)}%`, label: "주택담보대출 금리와 기준금리" }) },
-    { k: "hloan", n: "주택관련대출 잔액", src: "한국은행 가계대출(전국), 두 달쯤 늦게 발표", all: true,
-      cell: () => { const a = E("hloan"), n = a.length; if (n < 16) return { v: "–", vc: "", d: "자료를 받는 중입니다" };
-        const jo = v => `${v >= 0 ? "+" : "−"}${(Math.abs(v) / 1000).toFixed(1)}조 원`, i3 = a[n - 1][1] - a[n - 4][1], p3 = a[n - 13][1] - a[n - 16][1];
-        const i = i3 < 0 ? "최근 3개월 동안 줄었습니다." : p3 > 0 && i3 > p3 * 1.1 ? "1년 전보다 빨리 늘고 있습니다." : p3 > 0 && i3 < p3 * 0.9 ? "1년 전보다 천천히 늘고 있습니다." : "1년 전과 비슷한 속도로 늘고 있습니다.";
-        return { v: `${num(Math.round(a[n - 1][1] / 1000))}조 원`, vc: "", d: `3개월 ${jo(i3)} · 1년 전 같은 기간 ${jo(p3)} · ${ymL(a[n - 1][0])}`, i }; },
-      sp: () => ({ all: spark(E("hloan").slice(-25).map((p, i, a) => i ? p[1] - a[i - 1][1] : null).slice(1)) }),
-      what: "은행과 비은행 예금취급기관이 가계에 내준 주택 관련 대출(주택담보대출 등)의 잔액입니다.",
-      who: "한국은행 가계대출 통계로, 두 달쯤 뒤에 발표합니다.",
-      how: "빨리 늘면 빚을 내 집을 사는 수요가 많다는 뜻이고, 대출 규제나 금리 인상 뒤에는 늘어나는 속도가 줄어듭니다. 작은 그래프와 큰 그래프는 한 달 증가액입니다.",
-      care: "전국 합계라 서울과 부산을 나눠 볼 수 없습니다.",
-      chart: () => { const a = E("hloan").slice(-37); return { monthly: true, series: [{ name: "한 달 증가액", pts: ts(a.slice(1).map((p, i) => [p[0], (p[1] - a[i][1]) / 1000])), color: "--c-nat" }], base: 0, yf: v => `${v}조`, tf: v => `${v.toFixed(1)}조 원`, label: "주택관련대출 한 달 증가액(전국)" }; } },
+    { k: "hloan", n: "주택관련대출", src: "한국은행 예금은행 지역별, 두 달쯤 늦게 발표",
+      cell: c => { const x = loanOf(c); if (!x) return { v: "–", vc: "", d: "자료를 받는 중입니다" };
+        return { v: `${num(Math.round(x.bal / 1000))}조 원`, vc: "", d: `3개월 ${joW(x.i3, true)} · 1년 전 같은 기간 ${joW(x.p3, true)} · ${ymL(x.t)}` }; },
+      sp: () => sparkPair(...both(c => yoyS(LOAN[c]).slice(-24).map(p => p[1])), false),
+      what: "은행이 가계에 내준 주택 관련 대출(주택담보대출 등)의 잔액을 지역별로 나눈 값입니다.",
+      who: "한국은행 지역별 가계대출 통계로, 두 달쯤 뒤에 나옵니다.",
+      how: "빨리 늘면 빚을 내 집을 사는 수요가 많다는 뜻이고, 대출 규제나 금리 인상 뒤에는 늘어나는 속도가 줄어듭니다. 작은 그래프는 1년 증가율, 큰 그래프는 한 달 증가액입니다.",
+      care: "예금은행만 센 값이라 상호금융 같은 비은행 대출은 빠져 있습니다. 정책 발표일과 함께 보는 흐름은 '요즘 이슈'의 가계대출 흐름에 있습니다.",
+      chart: () => ({ monthly: true, series: two(ts(mdiff(LOAN.seoul).slice(-36)), ts(mdiff(LOAN.busan).slice(-36))), base: 0, yf: v => `${+v.toFixed(1)}조`, tf: v => joW(v * 1000, true), label: "주택관련대출 한 달 증가액(예금은행)" }) },
     { g: "누가 사나·월세", gs: "수요의 성격" },
     { k: "rentIdx", n: "월세", src: "한국부동산원 월세통합지수, 매월 중순",
       cell: c => { const r = RENT[c], x = yoyOf(last(r), atAgo(r)), md = last(M(`rentMed:${c}`)); return { v: pctL(x), vc: clsL(x), d: `1년${has(md) ? ` · 중위 월세 ${num(md / 10)}만 원` : ""}` }; },
@@ -1939,24 +1980,30 @@ $("hAsof").textContent = wkAsof;
 
 // ---- 7. 집값 흐름(정책·금리 표시) + 이슈·뉴스 --------------------------------------------------
 const MARKS = [];
-{ const base = E("baseRate"); for (let i = 1; i < base.length; i++) if (base[i][1] !== base[i - 1][1]) MARKS.push({ t: tD(base[i][0] + "-01"), label: `${base[i][1] > base[i - 1][1] ? "▲" : "▼"}${base[i][1].toFixed(2)}`, cls: "rate", row: 2 }); }
+// 기준금리 표시선은 변경일(RC)에 긋는다. 월간 값으로 그을 때는 그달 1일에 놓였고, 이번 달 변경(11/26)은 다음 달 통계가 나올 때까지 빠졌다(2026-11-29).
+RC.forEach(r => MARKS.push({ t: tD(r.date), label: `${r.to > r.from ? "▲" : "▼"}${r.to.toFixed(2)}`, cls: "rate", row: 2 }));
 (D.meta.policies || []).forEach(p => MARKS.push({ t: tD(p.date), label: p.label, cls: "pol", row: p.row || 0 }));
 $("polCap").textContent = (D.meta.policies || []).map(p => `${p.label} ${p.desc}`).join(", ") + ".";
 const FLOW_Q = { wk: "주간 변동률의 4주 평균(0보다 위는 상승, 아래는 하락)", cum: "기간 시작을 0%로 맞춘 누적 변동률" };
 const FLOW_LEG = `<span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span><span><i style="border-color:var(--c-nat)"></i>전국</span><span><i class="dash" style="border-color:var(--ink-2)"></i>정책</span><span><i class="dash" style="border-color:var(--warn)"></i>기준금리</span>`;
+// 같은 방향으로 넉 달 안에 이어진 기준금리 변경은 이름표 하나로 묶는다(▲2.75→3.00). 따로 두면 이름표가 겹쳐 뒤의 것이 빠졌다(2026-11-27).
+// 집값 흐름과 가계대출 흐름 그래프가 같이 쓴다(2026-11-29).
+function groupMarks(t0) {
+  const marks = [];
+  MARKS.filter(m => m.t >= t0).sort((a, b) => a.t - b.t).forEach(m => {
+    const head = m.cls === "rate" ? [...marks].reverse().find(q => q.cls === "rate" && q.label) : null;
+    if (head && m.t - head.tEnd < 122 * 864e5 && head.label[0] === m.label[0]) { head.label += "→" + m.label.slice(1); head.tEnd = m.t; marks.push({ ...m, label: "" }); }
+    else marks.push({ ...m, tEnd: m.t });
+  });
+  return marks;
+}
 function flowOpt(mode, n) {
   n = Math.min(n, W(`sale:${CITY.seoul.code}`).length - 1);
   const sw = code => { const sp = speedOf(code); return sp.dates.map((d, i) => [tD(d), sp.m4[i]]).slice(-n).filter(p => has(p[1])); };
   const S = mode === "wk"
     ? [{ name: "전국", pts: sw(NAT), color: "--c-nat", thin: true }, { name: "서울", pts: sw(CITY.seoul.code), color: "--c-seoul" }, { name: "부산", pts: sw(CITY.busan.code), color: "--c-busan" }]
     : [{ name: "전국", pts: cum(W(`sale:${NAT}`), n), color: "--c-nat", thin: true }, { name: "서울", pts: cum(W(`sale:${CITY.seoul.code}`), n), color: "--c-seoul" }, { name: "부산", pts: cum(W(`sale:${CITY.busan.code}`), n), color: "--c-busan" }];
-  // 같은 방향으로 넉 달 안에 이어진 기준금리 변경은 이름표 하나로 묶는다(▲2.75→3.00). 따로 두면 이름표가 겹쳐 뒤의 것이 빠졌다(2026-11-27).
-  const t0 = S[1].pts[0][0], marks = [];
-  MARKS.filter(m => m.t >= t0).sort((a, b) => a.t - b.t).forEach(m => {
-    const head = m.cls === "rate" ? [...marks].reverse().find(q => q.cls === "rate" && q.label) : null;
-    if (head && m.t - head.tEnd < 122 * 864e5 && head.label[0] === m.label[0]) { head.label += "→" + m.label.slice(1); head.tEnd = m.t; marks.push({ ...m, label: "" }); }
-    else marks.push({ ...m, tEnd: m.t });
-  });
+  const marks = groupMarks(S[1].pts[0][0]);
   return mode === "wk"
     ? { h: 320, hN: 260, padT: 40, base: 0, yf: sgnP, tf: v => pct(v), ef: v => pct(v), marks, series: S, label: "주간 변동률 4주 평균" }
     : { h: 320, hN: 260, padT: 40, base: 0, yf: sgnP, tf: v => pctL(v), ef: v => pctL(v), marks, series: S, label: "누적 변동률" };
@@ -2218,17 +2265,65 @@ function topicRows(g, el) {
   }).join("");
 }
 let IG = "seoul";
+// ---- 이슈와 지수 연결(2026-11-29 17차, 고도화 4단계) ----------------------------------------------------
+// 화두 주제마다 관련 지수의 지금 값을 붙인다. 화면의 화두 카드(idxHtml)와 메일 '요즘 이슈'(SUMMARY.issues[g].key)가 같은 issueIdx() 를 쓴다.
+// 대출·금리 → 기준금리·주담대 금리·주택관련대출, 전세·월세 → 전셋값·전세수급지수(전국은 전세자금대출도), 거래·매수 심리 → 매수우위지수·거래량,
+// 공급·정비사업 → 인허가, 청약·분양과 미분양·건설 → 미분양, 세금 → 매매가격 1년(공시가격의 바탕), 정책·규제 → 가장 최근 대책 전과 지금의
+// 4주 평균 주간 변동률. 전국·정책 묶음은 전국 값이 없는 지수(인허가, 미분양)를 서울·부산 값으로 적는다.
+const rDate = d => d.slice(0, 4) === D.generated.slice(0, 4) ? wkL(d) : `${+d.slice(0, 4)}.${+d.slice(5, 7)}.${+d.slice(8, 10)}`;
+const GKEY = g => g === "nation" ? "national" : g, GCODE = g => g === "nation" ? NAT : CITY[g].code;
+const m4J = code => { const w = wkChg(W(`jeonse:${code}`)).slice(-4); return w.length === 4 ? avg(w) : null; };
+const trchOf = k => { const tr = M(`trade:${k}`).map(p => p[1]), ma = tr.slice(2).map((v, i) => (v + tr[i + 1] + tr[i]) / 3); return ma.length > 12 ? (ma[ma.length - 1] / ma[ma.length - 13] - 1) * 100 : null; };
+const moL = t => `${+t.slice(5, 7)}월`;
+const absL = x => pctL(Math.abs(x)).replace("+", "");
+function issueIdx(g, k) {
+  const code = GCODE(g), it = [], add = (n, v, s, m) => it.push({ n, v, s, m });
+  const cities = g === "nation" ? ["seoul", "busan"] : [g], cn = c => g === "nation" ? `(${LNM[c]})` : "";
+  if (k === "loan") {
+    const b = baseNow(); if (RATE && has(b)) { const w = `${rDate(RATE.date)} ${RATE.to > RATE.from ? "인상" : "인하"}`; add("기준금리", `${b.toFixed(2)}%`, w, `기준금리 ${b.toFixed(2)}%(${w})`); }
+    const mt = E("mortgage"), n = mt.length;
+    if (n) { const d3 = n > 3 ? mt[n - 1][1] - mt[n - 4][1] : null, ds = has(d3) ? (Math.abs(d3) < 0.005 ? "3개월 보합" : `3개월 ${d3 > 0 ? "+" : "−"}${Math.abs(d3).toFixed(2)}%p`) : "";
+      add("주담대 금리", `${mt[n - 1][1].toFixed(2)}%`, `${ymL(mt[n - 1][0])}${ds ? `, ${ds}` : ""}`, `주담대 금리 ${mt[n - 1][1].toFixed(2)}%(${moL(mt[n - 1][0])})`); }
+    const L = loanOf(g); if (L) add("주택관련대출", pctL(L.y), `1년 증가율, ${ymL(L.t)}`, `주택관련대출 1년 ${pctL(L.y)}(${moL(L.t)})`);
+  } else if (k === "rent") {
+    const j = m4J(code); if (has(j)) add("전셋값", pct(j), "4주 평균 주간 변동률", `전셋값 4주 평균 주간 ${pct(j)}`);
+    const r = last(W(`rent:${code}`)); if (has(r)) add("전세수급지수", String(Math.round(r)), at100(r, "전세 물건 부족", "전세 물건 여유", "균형"), `전세수급지수 ${Math.round(r)}`);
+    const a = E("jeonseLoan"), n = a.length;
+    if (g === "nation" && n > 12) { const y = (a[n - 1][1] / a[n - 13][1] - 1) * 100; add("전세자금대출", pctL(y), `1년 증가율, ${ymL(a[n - 1][0])}`, `전세자금대출 1년 ${pctL(y)}`); }
+  } else if (k === "trade") {
+    const b = last(W(`buy:${code}`)); if (has(b)) add("매수우위지수", String(Math.round(b)), at100(b, "사려는 사람이 많음", "팔려는 사람이 많음", "균형"), `매수우위지수 ${Math.round(b)}`);
+    const tr = trchOf(GKEY(g)), tk = lastKey(M(`trade:${GKEY(g)}`)); if (has(tr)) add("거래량", pctL(tr), `3개월 평균, 1년 전 대비(${moL(tk)}까지)`, `거래량 1년 전보다 ${pctL(tr)}`);
+  } else if (k === "supply") {
+    cities.forEach(c => { const a = E(`permits.${c}`), n = a.length; if (n < 13) return; const y = (a[n - 1][1] / a[n - 13][1] - 1) * 100, m = moL(a[n - 1][0]);
+      add(`인허가${cn(c)}`, `${num(a[n - 1][1])}호`, `${m}까지 누계, 작년 같은 기간보다 ${pctL(y)}`, `인허가${cn(c)} ${num(a[n - 1][1])}호(${m}까지, 작년보다 ${pctL(y)})`); });
+  } else if (k === "sale" || k === "unsold") {
+    cities.forEach(c => { const a = E(`unsold.${c}`), n = a.length; if (!n) return; const y = n > 12 ? (a[n - 1][1] / a[n - 13][1] - 1) * 100 : null;
+      add(`미분양${cn(c)}`, `${num(a[n - 1][1])}호`, `${ymL(a[n - 1][0])}${has(y) ? `, 1년 ${pctL(y)}` : ""}`, `미분양${cn(c)} ${num(a[n - 1][1])}호${has(y) ? `(1년 ${pctL(y)})` : ""}`); });
+  } else if (k === "tax") {
+    const y = chg(W(`sale:${code}`), 52); if (has(y)) add("매매가격", pctL(y), "1년 변동률, 공시가격의 바탕", `매매가격 1년 ${pctL(y)}`);
+  } else if (k === "policy") {
+    const p = [...(D.meta.policies || [])].sort((a, b) => a.date < b.date ? -1 : 1).pop(), sp = speedOf(code);
+    if (p) { const j = sp.dates.findIndex(d => d > p.date), b = j > 0 ? sp.m4[j - 1] : null, nw = sp.m4[sp.m4.length - 1];
+      if (has(b) && has(nw)) add(`${p.label} 대책 전 → 지금`, `${pct(b)} → ${pct(nw)}`, "4주 평균 주간 변동률", `${p.label} 대책 전 4주 평균 주간 변동률 ${pct(b)}, 지금 ${pct(nw)}`); }
+  }
+  return it;
+}
+const pickOf = st => [...st.rise, ...st.rows.filter(r => !st.rise.includes(r))].slice(0, 3);
+const idxHtml = (g, k) => { const it = issueIdx(g, k);
+  return it.length ? `<div class="hx"><div class="hxk">관련 지수</div>${it.map(o => `<div class="hxr"><span>${esc(o.n)}</span><b>${esc(o.v)}</b><em>${esc(o.s)}</em></div>`).join("")}</div>` : ""; };
+const newsTx = r => { const dv = has(r.dv) ? Math.round(r.dv) : null;
+  return `기사 비중이 ${r.v.toFixed(0)}%${dv === null ? "입니다." : dv >= 1 ? `로 직전 4주 평균보다 ${dv}%p 늘었습니다.` : dv <= -1 ? `로 직전 4주 평균보다 ${-dv}%p 줄었습니다.` : "로 직전 4주 평균과 비슷합니다."}`; };
 // 이번 주 화두 3개: 직전 4주 평균보다 늘어난 주제를 먼저, 나머지는 많이 나온 순. 주제마다 최근 7일 기사 1건.
 function hotCards(g, st) {
   const items = ((D.news.items || {})[g] || []), used = new Set();
-  const pickT = [...st.rise, ...st.rows.filter(r => !st.rise.includes(r))].slice(0, 3);
+  const pickT = pickOf(st);
   // 최근 기사 목록(12건 남짓)에 그 주제가 없으면 수집 스크립트가 남긴 그 주의 주제별 예시(ex)를 쓴다(2026-11-28). 전에는 이번 주 세금 기사가
   // 40건인데도 '최근 7일 기사 중에는 이 주제 기사가 없습니다'라고 적었다.
   const wex = ((st.cur && st.cur.g && st.cur.g[g]) || {}).ex || {};
   return pickT.map(r => { let ex = items.find(it => (it.tp || []).includes(r.k) && !used.has(it.t)); if (!ex && wex[r.k] && !used.has(wex[r.k].t)) ex = wex[r.k]; if (ex) used.add(ex.t);
     const dv = has(r.dv) ? Math.round(r.dv) : null;
     const cmp = dv === null ? "" : dv >= 1 ? ` 직전 4주 평균보다 <b>${dv}%p</b> 늘었습니다.` : dv <= -1 ? ` 직전 4주 평균보다 ${-dv}%p 줄었습니다.` : " 직전 4주 평균과 비슷합니다.";
-    return `<div class="hot"><div class="hk">${st.rise.includes(r) ? "많이 늘어난 주제" : "많이 나온 주제"}</div><div class="hn">${esc(r.name)}</div><div class="hs">기사의 ${r.v.toFixed(0)}%가 이 주제입니다.${cmp}</div>` +
+    return `<div class="hot"><div class="hk">${st.rise.includes(r) ? "많이 늘어난 주제" : "많이 나온 주제"}</div><div class="hn">${esc(r.name)}</div><div class="hs">기사의 ${r.v.toFixed(0)}%가 이 주제입니다.${cmp}</div>${idxHtml(g, r.k)}` +
       (ex ? `<a href="${esc(ex.u)}" target="_blank" rel="noopener">${esc(cleanT(ex.t, ex.s))} <small>${esc(ex.s || "")} · ${esc(ex.d || "")}</small></a>` : `<div class="hs" style="color:var(--ink-3)">이번 주 기사에서 이 주제의 예시를 찾지 못했습니다.</div>`) + `</div>`; }).join("");
 }
 function issues() {
@@ -2289,23 +2384,61 @@ brief("seoul"); brief("busan");
   // 아래 전국 지도와 같은 자릿수(3개월은 소수 첫째 자리)로 센다. 둘째 자리로 세어 지도와 하락·보합 수가 달랐다(2026-11-17).
   const c3 = udf(rows.map(r => r.v), 1), su = rows.filter(r => r.st === 1).length, sd = rows.filter(r => r.st === -1).length, sf = rows.length - su - sd, nm = speedOf(NAT).m4;
   L.push(["전국", `최근 3개월 동안 17개 시·도 중 <b>${c3.u}곳</b>이 오르고 ${c3.d}곳이 내렸습니다${c3.f ? `(보합 ${c3.f}곳)` : ""}. 4주 평균으로 보면 상승 ${su}곳, 보합 ${sf}곳, 하락 ${sd}곳이고, 전국 평균 주간 변동률은 ${pct(nm[nm.length - 1])}입니다.`]);
-  const mt = E("mortgage"), base = E("baseRate"), mch = mt.length > 12 ? mt[mt.length - 1][1] - mt[mt.length - 13][1] : null;
-  let lastMove = ""; for (let i = base.length - 1; i > 0; i--) if (base[i][1] !== base[i - 1][1]) { lastMove = `${+base[i][0].slice(0, 4)}년 ${+base[i][0].slice(5, 7)}월 ${base[i][1] > base[i - 1][1] ? "인상" : "인하"}`; break; }
-  if (mt.length) L.push(["금리", `주택담보대출 금리(신규)는 <b>${last(mt).toFixed(2)}%</b>${has(mch) ? `로 1년 전보다 ${Math.abs(mch).toFixed(2)}%p ${mch >= 0 ? "올랐고" : "내렸고"}` : "이고"}, 기준금리는 ${last(base).toFixed(2)}%입니다${lastMove ? `(${lastMove})` : ""}.`]);
+  const mt = E("mortgage"), b0 = baseNow(), mch = mt.length > 12 ? mt[mt.length - 1][1] - mt[mt.length - 13][1] : null;
+  // 기준금리는 변경일 자료(RATE)로 적는다. 월간 값만 보던 때는 11/26 인상 뒤에도 '3.00%(2026년 8월 인상)'으로 남았다(2026-11-29).
+  const lastMove = RATE ? `${rDate(RATE.date)} ${RATE.to > RATE.from ? "인상" : "인하"}` : "";
+  if (mt.length) L.push(["금리", `주택담보대출 금리(신규)는 <b>${last(mt).toFixed(2)}%</b>${has(mch) ? `로 1년 전보다 ${Math.abs(mch).toFixed(2)}%p ${mch >= 0 ? "올랐고" : "내렸고"}` : "이고"}, 기준금리는 ${has(b0) ? b0.toFixed(2) : "–"}%입니다${lastMove ? `(${lastMove})` : ""}.`]);
   const il = issueBrief("nation"); if (il) L.push(["전국 뉴스", esc(il)]);
   const lastP = {}; TLIST.filter(e => e.sc === "nation" && e.lv === 1 && e.date >= T13).forEach(e => { if (!lastP[e.name] || lastP[e.name].date < e.date) lastP[e.name] = e; });
   const tn = Object.values(lastP).sort((a, b) => a.date < b.date ? 1 : -1);
   if (tn.length) L.push(["시·도 전환", tn.slice(0, 5).map(r => `${esc(r.name)} ${STN[r.from]}→<b>${STN[r.to]}</b>(${wkL(r.date)}주)`).join(", ")]);
-  const now = new Date(Date.now() + 9 * 3600e3), d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())); let add = (4 - d.getUTCDay() + 7) % 7; if (add === 0 && now.getUTCHours() >= 14) add = 7; d.setUTCDate(d.getUTCDate() + add);
-  const seenEv = new Set(), ev = (D.meta.events || []).filter(e => e.date >= now.toISOString().slice(0, 10) && !seenEv.has(e.name) && seenEv.add(e.name)).slice(0, 2).map(e => `${esc(e.name)}(${wkL(e.date)})`);
-  L.push(["다음 일정", `주간 가격동향은 ${d.getUTCMonth() + 1}/${d.getUTCDate()}(목) 14시에 나옵니다.${ev.length ? ` 그다음 일정은 ${ev.join(", ")}입니다.` : ""}`]);
+  // '다음 일정' 줄은 뺐다. '요즘 이슈'의 다가오는 일정 카드와 메일 일정 칸이 일정마다 볼 점과 함께 적는다(2026-11-29 17차).
   SUMMARY.common = L;
   $("brief-common").innerHTML = `<div class="b-city" style="color:var(--ink-2)">전국과 금리</div><ul>${L.map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
 })();
 { const grp = {}; TLIST.filter(r => r.date >= T13 && r.lv >= 1).forEach(r => { const k = `${r.date}|${r.sc}|${r.from}|${r.to}`; (grp[k] = grp[k] || { ...r, names: [] }).names.push(r.name); });
   SUMMARY.turns = Object.values(grp).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 12).map(r => ({ date: `${wkL(r.date)}주`, sc: r.sc, names: r.names.join("·"), from: STN[r.from], to: STN[r.to], fresh: r.fresh })); }
 ["seoul", "busan", "nation"].forEach(g => { const st = IS[g]; if (st) SUMMARY.issues[g] = { name: GN[g], week: wkR(st.cur.w), n: st.n, line: issueLine(g),
+  key: pickOf(st).map(r => { const it = issueIdx(g, r.k); return { name: r.name, news: newsTx(r), idx: it.length ? `관련 지수는 ${it.map(o => o.m).join(", ")}입니다.` : "" }; }),
   top: st.rows.slice(0, 5).map(r => ({ name: r.name, v: Math.round(r.v), dv: has(r.dv) ? Math.round(r.dv) : null })), up: has(st.up) ? Math.round(st.up) : null, dn: has(st.dn) ? Math.round(st.dn) : null }; });
+
+// 가계대출 흐름(2026-11-29 17차, 고도화 4단계): 한 달 증감과 최근 1년·그 전 1년 증가율 표, 가장 최근 규제 강화 대책 전후 3개월의
+// 서울 한 달 평균, 전세자금대출, 1년 증가율 그래프(정책·금리 표시선). 메일 '전국과 금리'의 가계대출 줄(SUMMARY.loan.mail)도 여기서 만든다.
+(function loanCard() {
+  const gs = ["seoul", "busan", "nation"], L = obj(gs.map(g => [g, loanOf(g)])), ok = gs.filter(g => L[g]);
+  if (!ok.length) { $("loanTop").innerHTML = `<div class="note">가계대출 자료를 받는 중입니다.</div>`; return; }
+  const t = L[ok[0]].t, mo = moL(t), nm = a => a.map(g => LNM[g]).join("·"), J = a => jo(LNM[a[a.length - 1]], "은", "는");
+  $("lnAsof").textContent = `${ymL(t)}까지`;
+  const tb = `<table class="pt ln"><thead><tr><th></th><th>${mo} 한 달</th><th>최근 1년</th><th>그 전 1년</th></tr></thead><tbody>` +
+    ok.map(g => `<tr><td>${LNM[g]}</td><td class="n">${joW(L[g].m1, true)}</td><td class="n"><b>${pct(L[g].y, 1)}</b></td><td class="n">${pct(L[g].y0, 1)}</td></tr>`).join("") + `</tbody></table>`;
+  // 최근 1년 증가율을 그 전 1년과 견준다(±0.5%p 안은 비슷).
+  const lo = ok.filter(g => L[g].y < L[g].y0 - 0.5), hi = ok.filter(g => L[g].y > L[g].y0 + 0.5), fl = ok.filter(g => !lo.includes(g) && !hi.includes(g));
+  const seg = [[lo, "낮고", "그 전 1년보다 낮습니다"], [hi, "높고", "그 전 1년보다 높습니다"], [fl, "비슷하고", "그 전 1년과 비슷합니다"]].filter(([a]) => a.length);
+  const S = [seg.length === 1 ? `최근 1년 증가율은 ${nm(ok)}${ok.length > 1 ? " 모두" : J(ok)} ${seg[0][2]}.`
+    : `최근 1년 증가율을 그 전 1년과 견주면 ${seg.map(([a, m, e], i) => `${nm(a)}${J(a)} ${i === seg.length - 1 ? e.replace(/^그 전 1년(보다|과) /, "") : m}`).join(", ")}.`];
+  // 가장 최근 규제 강화 대책 전후 3개월(대책이 나온 달은 뺌)의 서울 한 달 평균 증감
+  const so = obj(LOAN.seoul), dm = m => has(so[m]) && has(so[mshift(m, -1)]) ? so[m] - so[mshift(m, -1)] : null;
+  const all3 = a => a.every(has) ? avg(a) : null, rngL = (a, b) => a.slice(0, 4) === b.slice(0, 4) ? `${ymL(a)}~${+b.slice(5, 7)}` : `${ymL(a)}~${ymL(b)}`;
+  const pol = [...(D.meta.policies || [])].filter(p => p.kind === "강화").sort((a, b) => a.date < b.date ? 1 : -1).find(p => has(dm(mshift(p.date.slice(0, 7), 3))));
+  if (pol) { const pm = pol.date.slice(0, 7), bf = all3([-3, -2, -1].map(k => dm(mshift(pm, k)))), af = all3([1, 2, 3].map(k => dm(mshift(pm, k))));
+    if (has(bf) && has(af)) S.push(`${pol.label} 대책 전 3개월(${rngL(mshift(pm, -3), mshift(pm, -1))}) 서울은 한 달 평균 ${joW(bf)} ${bf >= 0 ? "늘었고" : "줄었고"}, 대책 뒤 3개월(${rngL(mshift(pm, 1), mshift(pm, 3))})은 한 달 평균 ${joW(af)} ${af >= 0 ? "늘었습니다" : "줄었습니다"}.`); }
+  const ja = E("jeonseLoan"), jn = ja.length, jy = jn > 12 ? (ja[jn - 1][1] / ja[jn - 13][1] - 1) * 100 : null;
+  const jS = !has(jy) ? "" : clsL(jy) === "flat" ? "전세자금대출(은행, 전국)은 1년 전과 비슷합니다." : `전세자금대출(은행, 전국)은 1년 전보다 ${absL(jy)} ${jy > 0 ? "늘었습니다" : "줄었습니다"}.`;
+  if (jS) S.push(jS);
+  $("loanTop").innerHTML = tb + `<p class="ln-s">${S.map(esc).join(" ")}</p>`;
+  $("loanLeg").innerHTML = FLOW_LEG;
+  const ser = [["seoul", "--c-seoul"], ["busan", "--c-busan"], ["nation", "--c-nat"]].filter(([g]) => LOAN[g].length > 12)
+    .map(([g, col]) => ({ name: LNM[g], pts: ts(yoyS(LOAN[g]).slice(-36)), color: col, thin: g === "nation" }));
+  chart($("loanCh"), { h: 240, hN: 210, padT: 40, base: 0, yf: v => `${+v.toFixed(1)}%`, tf: v => pctL(v), ef: v => pctL(v),
+    marks: groupMarks(Math.min(...ser.map(s => s.pts[0][0]))), series: ser, label: "주택관련대출 1년 증가율" });
+  $("loanCap").textContent = "선은 예금은행의 주택관련대출(주택담보대출 등) 잔액을 1년 전과 견준 증가율입니다. 상호금융 같은 비은행 대출은 넣지 않았습니다. " +
+    "점선은 정책 발표일과 기준금리 변경일입니다. 대출은 금리와 집값, 이사철에 따라서도 움직여 대책 때문이라고 단정할 수는 없습니다.";
+  // 메일 한 줄: 한 달 증감(서울·부산), 최근 1년 비교, 전세자금대출
+  const sb = ["seoul", "busan"].filter(g => L[g]), same = sb.length === 2 && (L.seoul.m1 >= 0) === (L.busan.m1 >= 0);
+  const m1 = !sb.length ? "" : same ? `${mo} 한 달 동안 은행 주택관련대출은 서울 ${joW(L.seoul.m1)}, 부산 ${joW(L.busan.m1)} ${L.seoul.m1 >= 0 ? "늘었습니다" : "줄었습니다"}.`
+    : `${mo} 한 달 동안 은행 주택관련대출은 ${sb.map((g, i) => `${LNM[g]}${jo(LNM[g], "이", "가")} ${joW(L[g].m1)} ${L[g].m1 >= 0 ? (i === sb.length - 1 ? "늘었습니다" : "늘고") : (i === sb.length - 1 ? "줄었습니다" : "줄고")}`).join(", ")}.`;
+  SUMMARY.loan = { asof: ymL(t), mail: [m1, S[0], jS].filter(Boolean).join(" ") };
+})();
 
 // ---- 8. 공급·미분양 ---------------------------------------------------------------------------
 function yearsOf(city) {
@@ -2386,6 +2519,7 @@ $("terms").innerHTML = [
   ["4주 평균 주간 변동률", "최근 4주 동안 매주 변동률의 평균입니다. 한 주 값보다 덜 흔들려 흐름을 보기 좋습니다."],
   ["추세 전환", "4주 평균 주간 변동률로 본 상승·보합·하락 상태가 바뀌어 3주 이상 이어진 경우. 2주째면 '확인 중'."],
   ["뉴스 주제·논조", "구글 뉴스 제목에 든 단어로 주제(정책·규제, 대출·금리 등)를 붙이고, 상승·하락 관련 단어 비율로 논조를 봅니다. 단어로 센 대략값입니다."],
+  ["관련 지수", "화두 주제와 이어지는 지수의 지금 값입니다. 대출·금리에는 기준금리·주담대 금리·주택관련대출을, 전세·월세에는 전셋값·전세수급지수를, 거래·매수 심리에는 매수우위지수·거래량을 붙입니다. 공급·정비사업은 인허가, 청약·분양과 미분양·건설은 미분양, 세금은 매매가격 1년, 정책·규제는 가장 최근 대책 전과 지금의 4주 평균 주간 변동률입니다."],
   ["시장 온도", "매수우위지수(50→0점, 150→100점), 전세수급지수(같은 방식), 집값 3개월 변동률(−3%→0점, +3%→100점), 거래량 1년 전 대비(−50%→0점, +50%→100점), 미분양 1년 전 대비(+50%→0점, −50%→100점)의 평균."],
   ["지수별 읽는 법", "매매가격지수, 매수우위지수, 전세수급지수, 전망 CSI, 거래량, 미분양, 전세가율, 금리 같은 지수의 뜻과 읽는 법은 위 지수 현황판에서 줄을 누르면 열립니다."],
   ["중위 가격 아파트로 환산", "그 달 중위 매매가격에 1년 지수 변동률을 적용한 어림값. 실제 거래가와 다를 수 있습니다."],
@@ -2394,16 +2528,52 @@ $("terms").innerHTML = [
   ["적정수요", `인구 × 0.5%(아실·부동산지인 방식, 인구는 행정안전부 주민등록 ${D.meta.population ? D.meta.population.asOf : ""}). 참고선으로만 사용합니다.`],
   ["지도", "통계청 SGIS 행정구역 경계(2018, 공공누리 제1유형)를 줄여 그린 것. 한강·낙동강은 강 가운데를 지나는 구 경계를 따라 그렸습니다."]
 ].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
+// 다가오는 일정과 볼 점(2026-11-29 17차, 고도화 4단계): 일정마다 지금 값에 비춰 그 발표에서 무엇을 확인하는지 한 줄을 붙인다.
+// 화면 카드와 메일 일정 칸(SUMMARY.sched)이 같은 문장을 쓴다. 앞날을 단정하지 않고 '이 값이면 이렇게 된다', '지난 기록은 이랬다'만 적는다.
 (function schedule() {
   const now = new Date(Date.now() + 9 * 3600e3), dn = ["일", "월", "화", "수", "목", "금", "토"];
   const day = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${dn[d.getUTCDay()]})`;
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())); let add = (4 - d.getUTCDay() + 7) % 7;
   if (add === 0 && now.getUTCHours() >= 14) add = 7; d.setUTCDate(d.getUTCDate() + add);
-  const today = now.toISOString().slice(0, 10);
-  const L = [["발표", "주간 아파트 가격동향(한국부동산원, 14시)", day(d)]];
-  (D.meta.events || []).filter(e => e.date >= today).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 2).forEach(e => L.push([e.kind, e.name, day(new Date(e.date + "T00:00:00Z"))]));
-  L.push(["발표", "월간 주택가격동향·매매거래·월세(한국부동산원)", "매월 중순"], ["발표", "미분양·인허가(국토교통부 → 한국은행)", "매월 말"]);
-  $("sched").innerHTML = L.map(([k, n, w]) => `<div><span><em>${esc(k)}</em>${esc(n)}</span><b>${esc(w)}</b></div>`).join("");
+  const today = now.toISOString().slice(0, 10), L = [];
+  // 주간: 다음 발표 한 주로 4주 평균의 방향(±0.01%)이 바뀌는 주간 변동률. 다음 4주 평균 = (최근 3주 + 다음 주) ÷ 4, 발표 값은 소수 둘째 자리.
+  const flip = c => { const code = CITY[c].code, w = speedOf(code).wk, n = w.length; if (n < 4) return "";
+    const s3 = w[n - 1] + w[n - 2] + w[n - 3], a = stOf(m4At(code)), nm = CITY[c].nm, J = jo(nm, "은", "는");
+    const upT = Math.ceil((4 * ST - s3) * 100 - 1e-9) / 100, dnT = Math.floor((-4 * ST - s3) * 100 + 1e-9) / 100;
+    if (a > 0) return `${nm}${J} 주간 변동률이 ${pct(upT - 0.01)} 이하이면 4주 평균이 상승 기준(+0.01%)보다 낮아집니다.`;
+    if (a < 0) return `${nm}${J} 주간 변동률이 ${pct(dnT + 0.01)} 이상이면 4주 평균이 하락 기준(−0.01%)보다 높아집니다.`;
+    return `${nm}${J} 주간 변동률이 ${pct(upT)} 이상이면 4주 평균이 상승, ${pct(dnT)} 이하이면 하락이 됩니다.`; };
+  const fresh = [...RC.map(r => ({ date: r.date, t: `${rDate(r.date)} 기준금리 ${r.to > r.from ? "인상" : "인하"}` })), ...(D.meta.policies || []).map(p => ({ date: p.date, t: `${p.label} 대책` }))]
+    .filter(e => e.date > wkDate && e.date <= today).sort((a, b) => a.date < b.date ? -1 : 1).map(e => e.t);
+  L.push({ k: "발표", n: "주간 아파트 가격동향(한국부동산원, 14시)", w: day(d), why: [fresh.length ? `${fresh.join(", ")} 뒤 첫 조사입니다.` : "", flip("seoul"), flip("busan")].filter(Boolean).join(" ") });
+  // 기준금리 결정 등 config 일정: 이름마다 가장 가까운 하나. 금리는 지난 변경 뒤 몇 번째 결정인지와 2012년 이후 같은 방향 변경 뒤의 기록('과거와 비교'와 같은 계산).
+  const seen = new Set(), ev = D.meta.events || [];
+  ev.filter(e => e.date >= today).sort((a, b) => a.date < b.date ? -1 : 1).filter(e => !seen.has(e.name) && seen.add(e.name)).slice(0, 3).forEach(e => {
+    let why = "";
+    if (e.kind === "금리" && RATE) {
+      const up = RATE.to > RATE.from, k = up ? "인상" : "인하", mid = ev.some(x => x.name === e.name && x.date > RATE.date && x.date < e.date);
+      why = mid ? `기준금리는 ${rDate(RATE.date)}부터 ${RATE.to.toFixed(2)}%입니다.` : `${rDate(RATE.date)}에 ${RATE.from.toFixed(2)}%에서 ${RATE.to.toFixed(2)}%로 ${up ? "올린" : "내린"} 뒤 첫 결정입니다.`;
+      const G = ["seoul", "busan"].map(c => evGroups(c)[k]);
+      if (G.every(g => g && g.n)) why += ` 2012년 이후 금리 ${k} 뒤 1~4주 주간 변동률이 발표 전보다 ${up ? "낮았던" : "높았던"} 때는 서울 ${G[0].n}번 중 ${up ? G[0].lo4 : G[0].hi4}번, 부산 ${G[1].n}번 중 ${up ? G[1].lo4 : G[1].hi4}번입니다.`;
+    }
+    L.push({ k: e.kind, n: e.name, w: day(new Date(e.date + "T00:00:00Z")), why });
+  });
+  // 월간 통계
+  // 두 값을 나란히 적을 때는 소수 첫째 자리로 맞춘다(공통 규칙 4, 이 저장소 CLAUDE.md 의 목록 예외와 같게).
+  const p1 = x => cls(x, 1) === "flat" ? "보합" : pct(x, 1), a1 = x => pct(Math.abs(x), 1).replace("+", "");
+  const tr = ["seoul", "busan"].map(c => trchOf(c)), tk = lastKey(M("trade:seoul"));
+  L.push({ k: "발표", n: "월간 주택가격동향·매매거래·월세(한국부동산원)", w: "매월 중순",
+    why: "거래량과 실거래가격지수가 새로 나옵니다." + (tr.every(has) ? ` 지금 거래량(3개월 평균)을 1년 전과 견주면 서울 ${p1(tr[0])}, 부산 ${p1(tr[1])}입니다(${moL(tk)}까지).` : "") });
+  const mt = E("mortgage"), mn = mt.length;
+  if (mn > 12) { const v = mt[mn - 1][1], dy = v - mt[mn - 13][1], k0 = mt[mn - 1][0];
+    const nx = RATE && RATE.date.slice(0, 7) > k0 ? ` 다음 값은 ${moL(mshift(k0, 1))}분이며, ${moL(RATE.date)}은 ${rDate(RATE.date)}에 기준금리를 ${RATE.to > RATE.from ? "올린" : "내린"} 달입니다.` : "";
+    L.push({ k: "발표", n: "주택담보대출 금리(한국은행)", w: "매월 하순", why: `${moL(k0)} 금리는 ${v.toFixed(2)}%로 1년 전보다 ${Math.abs(dy).toFixed(2)}%p ${dy >= 0 ? "높습니다" : "낮습니다"}.${nx}` }); }
+  const un = ["seoul", "busan"].map(c => E(`unsold.${c}`)), uy = un.map(a => a.length > 12 ? (a[a.length - 1][1] / a[a.length - 13][1] - 1) * 100 : null);
+  const ud = (x, last) => cls(x, 1) === "flat" ? (last ? "비슷합니다" : "비슷하고") : `${a1(x)} ${x > 0 ? (last ? "늘었습니다" : "늘고") : (last ? "줄었습니다" : "줄고")}`;
+  L.push({ k: "발표", n: "미분양·인허가(국토교통부 → 한국은행)", w: "매월 말",
+    why: uy.every(has) ? `${moL(lastKey(un[0]))} 미분양은 서울 ${num(last(un[0]))}호, 부산 ${num(last(un[1]))}호입니다. 1년 전보다 서울은 ${ud(uy[0], false)}, 부산은 ${ud(uy[1], true)}.` : "" });
+  $("sched").innerHTML = L.map(o => `<div><div class="sh"><span><em>${esc(o.k)}</em>${esc(o.n)}</span><b>${esc(o.w)}</b></div>${o.why ? `<p>${esc(o.why)}</p>` : ""}</div>`).join("");
+  SUMMARY.sched = L;
 })();
 (function status() {
   const NM = { "rone.weekly": "한국부동산원 주간", "rone.monthly": "한국부동산원 월간", ecos: "한국은행", news: "뉴스" };
