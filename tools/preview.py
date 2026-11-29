@@ -51,7 +51,8 @@ def main():
     # 설명용 설정(지역·인구·정책·일정)은 수집 스크립트처럼 지금 config.json 의 것을 쓴다(설정만 고쳤을 때도 바로 보이게)
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8-sig"))
     for k, v in (("regions", cfg.get("regions")), ("provinces", cfg.get("provinces")), ("population", cfg.get("population")),
-                 ("policies", cfg.get("policies")), ("events", cfg.get("events"))):
+                 ("policies", cfg.get("policies")), ("events", cfg.get("events")),
+                 ("policyHistory", cfg.get("policyHistory")), ("rateChanges", cfg.get("rateChanges"))):
         if v is not None:
             d.setdefault("meta", {})[k] = v
     if a.news:

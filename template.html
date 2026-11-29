@@ -141,6 +141,52 @@
   .sig.n i { background: var(--fall); color: var(--surface); }
   .sig-sum { font-size: 12.5px; color: var(--ink-3); width: 100%; margin-top: 2px; }
   .sig-sum b.up { color: var(--rise); } .sig-sum b.down { color: var(--fall); }
+  .h-past { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; border-top: 1px solid var(--grid); padding-top: 10px; }
+  .h-past > b:first-child { color: var(--ink); margin-right: 4px; }
+  .h-past a { color: var(--ink-3); font-weight: 650; white-space: nowrap; }
+  /* 과거와 비교(고도화 3단계, 2026-11-29) */
+  .pa-big { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+  .pa-big .up { color: var(--rise); } .pa-big .down { color: var(--fall); }
+  .pa-bar { display: flex; gap: 2px; height: 28px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .pa-bar span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; white-space: nowrap; color: var(--ink); }
+  .pa-bar .u { background: var(--rise-1); } .pa-bar .f { background: var(--zero); } .pa-bar .d { background: var(--fall-1); }
+  .pa-bar.base { height: 8px; border-radius: 4px; }
+  .pa-base { display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-3); }
+  .pa-l { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+  .pa-l b { color: var(--ink); }
+  .pa-h { font-size: 12.5px; font-weight: 750; color: var(--ink-3); border-top: 1px solid var(--grid); padding-top: 10px; }
+  .pa-ep { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 13px; }
+  .pa-ep li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .pa-ep li span:first-child { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .pa-ep li span:last-child { font-weight: 650; }
+  .pt-w { overflow-x: auto; }
+  .pt { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .pt th { text-align: left; font-size: 12px; font-weight: 650; color: var(--ink-3); padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .pt td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; color: var(--ink-2); }
+  .pt td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pt td:first-child, .pt th:first-child { padding-left: 0; }
+  .pt tr:last-child td { border-bottom: 0; }
+  .pt .dim { color: var(--ink-3); font-size: 12px; }
+  @media (max-width: 640px) {   /* 휴대폰: 표 줄을 두 줄로 쌓는다 */
+    .pt.sg thead, .pt.ev thead { display: none; }
+    .pt.sg tr, .pt.ev tr { display: grid; gap: 3px 12px; padding: 9px 0; border-bottom: 1px solid var(--grid); }
+    .pt.sg tr:last-child, .pt.ev tr:last-child { border-bottom: 0; }
+    .pt.sg td, .pt.ev td { border: 0; padding: 0; }
+    .pt.sg tr { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .pt.sg td:first-child { grid-column: 1 / -1; color: var(--ink); font-weight: 650; }
+    .pt.sg td.n::before, .pt.ev td.c::before { content: attr(data-l); color: var(--ink-3); font-size: 11.5px; font-weight: 700; }
+    .pt.sg td.n::before { display: block; }
+    .pt.ev tr { grid-template-columns: auto minmax(0, 1fr); }
+    .pt.ev td.c { grid-column: 1 / -1; }
+    .pt.ev td.c::before { margin-right: 8px; }
+  }
+  .on-chip { display: inline-block; font-size: 11.5px; font-weight: 750; border-radius: 999px; padding: 0 7px; border: 1px solid var(--border); color: var(--ink-3); margin-right: 4px; }
+  .on-chip.on { color: var(--ink); background: color-mix(in srgb, var(--warn) 16%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
+  .ps-h { font-size: 13px; font-weight: 800; color: var(--cc); }
+  .ps-sum { margin: 4px 0 6px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+  .ev-k { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; margin-right: 5px; white-space: nowrap; }
+  .pe-sum { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
+  .pe-sum b { color: var(--ink); }
   /* 지난주와 비교, 눈여겨볼 점(2026-11-28) */
   .h-notes { display: grid; gap: 10px; border-top: 1px solid var(--grid); padding-top: 12px; }
   .hn-t { font-size: 12.5px; font-weight: 800; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
@@ -578,7 +624,7 @@
     <div class="top-r"><span class="pill"><span class="dot"></span><span id="asof"></span></span><button type="button" class="icon-btn" id="themeBtn" aria-label="밝은 화면과 어두운 화면 바꾸기">◐ 화면 모드</button></div>
   </header>
   <nav class="jump" aria-label="바로 가기">
-    <a href="#now">지금 집값</a><a href="#cycle">국면과 흐름</a><a href="#score">지수 현황판</a><a href="#issues">요즘 이슈</a><a href="#korea">전국 지도</a><a href="#maps">서울·부산 지도</a><a href="#trend">구별 흐름</a>
+    <a href="#now">지금 집값</a><a href="#cycle">국면과 흐름</a><a href="#past">과거와 비교</a><a href="#score">지수 현황판</a><a href="#issues">요즘 이슈</a><a href="#korea">전국 지도</a><a href="#maps">서울·부산 지도</a><a href="#trend">구별 흐름</a>
     <a href="#phase">거래와 심리</a><a href="#extra" data-x="supply">공급·미분양</a><a href="#extra" data-x="buyers">누가 사나·월세</a><a href="#extra" data-x="money">금리·자금</a><a href="#more">용어·일정</a>
   </nav>
 
@@ -603,6 +649,13 @@
       <div class="briefs"><article class="brief" id="brief-seoul"></article><article class="brief" id="brief-busan"></article></div>
       <article class="brief common" id="brief-common"></article>
     </details></div>
+  </section>
+
+  <section id="past">
+    <div class="sec-h"><h2>과거와 비교</h2><p>2012년 이후 한국부동산원 주간 통계로 센 결과입니다. 과거 흐름이며 앞으로도 같다는 뜻은 아닙니다.</p></div>
+    <div class="row2" id="pastAn"></div>
+    <div class="card" id="pastSig" style="margin-top:14px"></div>
+    <div class="card" id="pastEv" style="margin-top:14px"></div>
   </section>
 
   <section id="score">
@@ -984,10 +1037,13 @@ function clockAt(code, i) {
   return { now: m[i], ago: m[i - 13], x: dz(-(m[i] - m[i - 13]), DZ), y: dz(m[i], ST) };
 }
 const PHW = { upFast: "상승 확대", upHold: "상승 지속", upSlow: "상승 둔화", dnFast: "하락 확대", dnHold: "하락 지속", dnSlow: "하락 둔화", upTurn: "상승 전환", dnTurn: "하락 전환", flat: "보합" };
+// 국면 이름: 지금 4주 평균(now)과 13주 전 4주 평균(ago). '과거와 비교'도 2012년 이후 주마다 이 규칙을 쓴다.
+const phaseKeyOf = (now, ago) => { const a = stOf(now), b = stOf(ago), x = dz(-(now - ago), DZ);
+  return a === 0 ? "flat" : a !== b ? (a > 0 ? "upTurn" : "dnTurn") : x === 0 ? (a > 0 ? "upHold" : "dnHold") : a > 0 ? (x < 0 ? "upFast" : "upSlow") : (x > 0 ? "dnFast" : "dnSlow"); };
 function phaseOf(code, back = 0) {
   const m = speedOf(code).m4, p = clockAt(code, m.length - 1 - back); if (!p) return null;
-  const a = stOf(p.now), b = stOf(p.ago);
-  const key = a === 0 ? "flat" : a !== b ? (a > 0 ? "upTurn" : "dnTurn") : p.x === 0 ? (a > 0 ? "upHold" : "dnHold") : a > 0 ? (p.x < 0 ? "upFast" : "upSlow") : (p.x > 0 ? "dnFast" : "dnSlow");
+  const a = stOf(p.now);
+  const key = phaseKeyOf(p.now, p.ago);
   return { ...p, key, word: PHW[key], dir: a > 0 ? "up" : a < 0 ? "down" : "flat" };
 }
 // ---- 맨 위 카드의 결론(2026-11-28) -----------------------------------------------------------------
@@ -1033,6 +1089,124 @@ function groupLine(city, ph) {
     if (p.length) return `권역별로는 ${p.join("하고, ")}하고 있습니다.`;
   }
   return "";
+}
+// ---- 과거와 비교(고도화 3단계, 2026-11-29) -----------------------------------------------------------------------
+// D.long(서울·부산, 2012년 이후 주간 매매·전세·매수우위·전세수급)으로 세 가지를 센다. 화면이 날마다 같은 규칙으로 다시 세고, 메일도 이 결과
+// (SUMMARY.cities[c].past)를 쓴다.
+// 1) 같은 국면 뒤 흐름: 지금과 같은 국면(phaseKeyOf)이었던 주마다 12주 뒤 방향(4주 평균 주간 변동률 ±0.01%)과 12·26주 누적 변동률.
+// 2) 전환 신호 점검: 4주 평균 주간 변동률의 상승·하락이 8주 넘게 이어지다 반대로 바뀐 때를 전환으로 본다. 후보 신호가 전환 전 26주 안에
+//    켜졌는지(앞서 켜짐), 켜진 뒤 26주 안에 전환이 왔는지(맞음)를 센다. 기준값은 미리 정한 하나만 쓴다(성적이 좋게 나오도록 고르지 않음).
+// 3) 정책·금리 발표 뒤: 발표 전 4주와 발표 뒤 1~4주, 9~12주의 평균 주간 변동률을 견준다(±0.01%p 안은 비슷).
+const LONG = D.long || {}, PH_H = 12, PH_H2 = 26, TURN_MIN = 8, SIG_WIN = 26;
+const median = a => { const b = a.filter(has).sort((x, y) => x - y), n = b.length; return n ? (n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2) : null; };
+const quant = (a, p) => { const b = a.filter(has).sort((x, y) => x - y); if (!b.length) return null; const k = (b.length - 1) * p, f = Math.floor(k); return b[f] + (b[Math.min(f + 1, b.length - 1)] - b[f]) * (k - f); };
+const avg4 = a => a.map((_, i) => i >= 3 && [0, 1, 2, 3].every(k => has(a[i - k])) ? (a[i] + a[i - 1] + a[i - 2] + a[i - 3]) / 4 : null);
+const dif12 = (a, i) => i >= 12 && has(a[i]) && has(a[i - 12]) ? a[i] - a[i - 12] : null;
+const EVKN = { 인하: "금리 인하", 인상: "금리 인상", 강화: "규제 강화", 완화: "규제 완화", 공급: "공급 대책" };
+function longOf(city) {
+  const L = LONG[city]; if (!L || !L.dates || L.dates.length < 120) return null;
+  const rows = L.dates.map((d, i) => ({ d, s: L.sale[i], j: (L.jeonse || [])[i], b: (L.buy || [])[i], r: (L.rent || [])[i] })).filter(o => has(o.s));
+  const R = rows.slice(1), n = R.length;
+  const wk = R.map((o, i) => (o.s / rows[i].s - 1) * 100), jwk = R.map((o, i) => has(o.j) && has(rows[i].j) ? (o.j / rows[i].j - 1) * 100 : null);
+  const m4 = avg4(wk), X = { n, dates: R.map(o => o.d), idx: R.map(o => o.s), wk, m4, jm4: avg4(jwk), bm4: avg4(R.map(o => o.b)), rm4: avg4(R.map(o => o.r)) };
+  X.key = m4.map((v, i) => i >= 13 && has(v) && has(m4[i - 13]) ? phaseKeyOf(v, m4[i - 13]) : null);
+  const reg = [];
+  m4.map(stOf).forEach((v, i) => { if (v === null) return; const c = reg[reg.length - 1]; if (c && c.v === v && c.e === i - 1) c.e = i; else reg.push({ v, s: i, e: i }); });
+  X.sus = reg.filter(r => r.v !== 0 && r.e - r.s + 1 >= TURN_MIN);
+  X.turns = []; for (let k = 1; k < X.sus.length; k++) if (X.sus[k].v !== X.sus[k - 1].v) X.turns.push({ i: X.sus[k].s, kind: X.sus[k].v < 0 ? "up2dn" : "dn2up" });
+  X.regime = X.dates.map((_, i) => { let v = null; X.sus.forEach(r => { if (r.s <= i) v = r.v; }); return v; });
+  return X;
+}
+// 후보 신호. s 는 문장에 쓰는 짧은 이름, v 는 지금 값.
+const lv4 = (a, n) => has(a[n - 1]) ? `4주 평균 ${Math.round(a[n - 1])}${has(a[n - 13]) ? `(12주 전 ${Math.round(a[n - 13])})` : ""}` : "–";
+const SIGDEF = {
+  up2dn: [
+    { s: "매수우위 하락", n: "매수우위지수가 12주 사이 5 이상 내림", on: (X, i) => has(dif12(X.bm4, i)) && dif12(X.bm4, i) <= -5, v: X => lv4(X.bm4, X.n) },
+    { s: "전세수급 하락", n: "전세수급지수가 12주 사이 5 이상 내림", on: (X, i) => has(dif12(X.rm4, i)) && dif12(X.rm4, i) <= -5, v: X => lv4(X.rm4, X.n) },
+    { s: "매수우위 100 아래", n: "매수우위지수 100 아래(팔려는 사람이 더 많음)", on: (X, i) => has(X.bm4[i]) && X.bm4[i] < 100, v: X => lv4(X.bm4, X.n) },
+    { s: "전셋값 하락", n: "전셋값 하락(4주 평균 주간 −0.01% 이하)", on: (X, i) => has(X.jm4[i]) && X.jm4[i] <= -0.01, v: X => `4주 평균 주간 ${pct(X.jm4[X.n - 1])}` },
+    { s: "상승 둔화", n: "국면 '상승 둔화'", on: (X, i) => X.key[i] === "upSlow", v: X => `지금 ${PHW[X.key[X.n - 1]] || "–"}` }],
+  dn2up: [
+    { s: "매수우위 상승", n: "매수우위지수가 12주 사이 5 이상 오름", on: (X, i) => has(dif12(X.bm4, i)) && dif12(X.bm4, i) >= 5, v: X => lv4(X.bm4, X.n) },
+    { s: "전세수급 상승", n: "전세수급지수가 12주 사이 5 이상 오름", on: (X, i) => has(dif12(X.rm4, i)) && dif12(X.rm4, i) >= 5, v: X => lv4(X.rm4, X.n) },
+    { s: "전세수급 100 위", n: "전세수급지수 100 위(전세 물건이 모자람)", on: (X, i) => has(X.rm4[i]) && X.rm4[i] >= 100, v: X => lv4(X.rm4, X.n) },
+    { s: "전셋값 상승", n: "전셋값 상승(4주 평균 주간 +0.01% 이상)", on: (X, i) => has(X.jm4[i]) && X.jm4[i] >= 0.01, v: X => `4주 평균 주간 ${pct(X.jm4[X.n - 1])}` },
+    { s: "하락 둔화", n: "국면 '하락 둔화'", on: (X, i) => X.key[i] === "dnSlow", v: X => `지금 ${PHW[X.key[X.n - 1]] || "–"}` }]
+};
+function sigStat(X, def, kind) {
+  const on = X.dates.map((_, i) => !!def.on(X, i)), T = X.turns.filter(t => t.kind === kind), want = kind === "up2dn" ? 1 : -1;
+  let hit = 0; const leads = [];
+  T.forEach(t => { for (let i = Math.max(1, t.i - SIG_WIN); i < t.i; i++) if (on[i]) { hit++; leads.push(t.i - i); break; } });
+  let ok = 0, ev = 0;
+  for (let i = 1; i < on.length; i++) {
+    if (!on[i] || on[i - 1] || X.regime[i] !== want) continue;
+    if (T.some(t => t.i >= i && t.i - i <= SIG_WIN)) { ok++; ev++; } else if (i <= X.n - 1 - SIG_WIN) ev++;   // 아직 26주가 안 지난 신호는 빼고 센다
+  }
+  return { on: on[X.n - 1], hit, nT: T.length, lead: median(leads), ok, ev };
+}
+function pastOf(city) {
+  const X = longOf(city); if (!X) return null;
+  const n = X.n, cur = X.key[n - 1]; if (!cur) return null;
+  const from = `${X.dates[0].slice(0, 4)}년 이후`;
+  // 1) 같은 국면 뒤 흐름
+  const all = [], same = [];
+  X.key.forEach((k, i) => { if (!k || i + PH_H >= n) return;
+    const o = { dir: stOf(X.m4[i + PH_H]), c12: (X.idx[i + PH_H] / X.idx[i] - 1) * 100, c26: i + PH_H2 < n ? (X.idx[i + PH_H2] / X.idx[i] - 1) * 100 : null };
+    all.push(o); if (k === cur) same.push(o); });
+  const share = a => { const N = a.length, u = N ? Math.round(a.filter(o => o.dir === 1).length / N * 100) : 0, d = N ? Math.round(a.filter(o => o.dir === -1).length / N * 100) : 0; return { N, u, d, f: N ? 100 - u - d : 0 }; };
+  const S = share(same), B = share(all), cd = stOf(X.m4[n - 1]);
+  const per = []; X.key.forEach((k, i) => { if (k !== cur) return; const p = per[per.length - 1]; if (p && i - p.e <= 5) p.e = i; else per.push({ s: i, e: i }); });
+  if (per.length && per[per.length - 1].e === n - 1) per.pop();   // 지금 이어지는 시기는 뺀다
+  const eps = per.slice(-4).reverse().map(p => ({ from: X.dates[p.s], to: X.dates[p.e], after: p.e + PH_H < n ? { word: PHW[X.key[p.e + PH_H]] || "–", c12: (X.idx[p.e + PH_H] / X.idx[p.e] - 1) * 100 } : null }));
+  const tail = S.N && S.N < 30 ? " 주 수가 적어 참고용입니다." : "";
+  const body = !S.N ? "같은 국면이었던 때가 없습니다." : cd > 0 ? `12주 뒤에도 상승이 ${S.u}%, 하락은 ${S.d}%였습니다(보합 ${S.f}%).`
+    : cd < 0 ? `12주 뒤에도 하락이 ${S.d}%, 상승은 ${S.u}%였습니다(보합 ${S.f}%).` : `12주 뒤 상승 ${S.u}%, 하락 ${S.d}%, 보합 ${S.f}%였습니다.`;
+  const line = `${from} '${PHW[cur]}'${jo(PHW[cur], "이었던", "였던")} ${S.N}주 가운데 ${body}${tail}`;
+  // 2) 전환 신호 점검: 지금 오르는 중이면 하락 전환 신호, 내리는 중이면 상승 전환 신호
+  const lastSus = X.sus.length ? X.sus[X.sus.length - 1].v : 1;
+  const kind = cd > 0 || (cd === 0 && lastSus > 0) ? "up2dn" : "dn2up", tw = kind === "up2dn" ? "하락 전환" : "상승 전환";
+  const sigs = SIGDEF[kind].map(def => ({ def, val: def.v(X), ...sigStat(X, def, kind) }));
+  const onL = sigs.filter(s => s.on), good = onL.filter(s => s.ev >= 3 && s.ok / s.ev >= 0.5).sort((a, b) => b.ok / b.ev - a.ok / a.ev)[0];
+  const nT = X.turns.filter(t => t.kind === kind).length;
+  const sigSumL = !onL.length ? `지금 켜진 ${tw} 신호는 없습니다(${sigs.length}개 점검, ${from} ${tw} ${nT}번 기준).`
+    : `지금 켜진 ${tw} 신호는 ${sigs.length}개 중 ${onL.length}개(${onL.map(s => s.def.s).join(", ")})입니다. ` +
+      (good ? `'${good.def.s}' 신호는 과거 켜진 ${good.ev}번 중 ${good.ok}번 26주 안에 ${tw}이 왔습니다.`
+            : `과거에는 이 신호${onL.length > 1 ? "들이" : "가"} 켜진 뒤 26주 안에 ${tw}이 온 때가 절반이 안 돼, 신호만으로 ${tw}을 단정하기 어렵습니다.`);
+  return { X, cur, cd, S, B, same, eps, line, from, kind, tw, sigs, sigSum: sigSumL, nT, nT2: X.turns.length - nT };
+}
+const PAST = { seoul: pastOf("seoul"), busan: pastOf("busan") };
+// 정책·금리 발표 목록: 기준금리 변경(config.rateChanges, 그 뒤는 수집 스크립트가 쌓은 ecos.baseRateChg)과 대책(policyHistory + policies)
+function evList() {
+  const rc = (D.meta.rateChanges || []).map(r => ({ ...r })), lastD = rc.length ? rc[rc.length - 1].date : "";
+  let prev = rc.length ? rc[rc.length - 1].to : null;
+  E("baseRateChg").filter(([d]) => d > lastD).forEach(([d, v]) => { if (has(prev) && v !== prev) rc.push({ date: d, from: prev, to: v }); prev = v; });
+  const ev = rc.map(r => ({ date: r.date, kind: r.to < r.from ? "인하" : "인상", label: `기준금리 ${r.from.toFixed(2)} → ${r.to.toFixed(2)}%` }));
+  [...(D.meta.policyHistory || []), ...(D.meta.policies || [])].forEach(p => { if (p.kind) ev.push({ date: p.date, kind: p.kind, label: `${p.label} ${p.desc}` }); });
+  return ev.sort((a, b) => a.date < b.date ? -1 : 1);
+}
+function evAt(X, date) {
+  const j = X.dates.findIndex(d => d > date); if (j < 4) return null;
+  const m = (a, b) => b < X.n ? avg(X.wk.slice(a, b + 1)) : null;
+  return { b: avg(X.wk.slice(j - 4, j)), a4: m(j, j + 3), a12: m(j + 8, j + 11) };
+}
+const cmpW = (b, a) => !has(a) || !has(b) ? null : a < b - 0.01 ? -1 : a > b + 0.01 ? 1 : 0;
+const EVS = evList().map(e => ({ ...e, at: obj(["seoul", "busan"].map(c => [c, PAST[c] ? evAt(PAST[c].X, e.date) : null])) }));
+function evGroups(city) {
+  const G = {};
+  EVS.forEach(e => { const r = e.at[city]; if (!r || !has(r.a4)) return; const g = G[e.kind] = G[e.kind] || { n: 0, lo4: 0, hi4: 0, n12: 0, lo12: 0, hi12: 0 };
+    g.n++; const c4 = cmpW(r.b, r.a4); if (c4 < 0) g.lo4++; if (c4 > 0) g.hi4++;
+    if (has(r.a12)) { g.n12++; const c12 = cmpW(r.b, r.a12); if (c12 < 0) g.lo12++; if (c12 > 0) g.hi12++; } });
+  return G;
+}
+function evSentence(city) {
+  const G = evGroups(city), ks = Object.keys(EVKN).filter(k => G[k] && G[k].n >= 5);
+  const lows = ks.filter(k => G[k].lo4 / G[k].n >= 2 / 3), highs = ks.filter(k => G[k].hi4 / G[k].n >= 2 / 3), mixed = ks.filter(k => !lows.includes(k) && !highs.includes(k));
+  const fmt = (k, c) => `${EVKN[k]}(${G[k].n}번 중 ${c}번)`, segs = [];
+  if (lows.length) segs.push(`낮아진 때가 많았던 것은 ${lows.map(k => fmt(k, G[k].lo4)).join("·")}`);
+  if (highs.length) segs.push(`높아진 때가 많았던 것은 ${highs.map(k => fmt(k, G[k].hi4)).join("·")}`);
+  let s = segs.length ? `발표 뒤 1~4주 주간 변동률이 발표 전보다 ${segs.join("이고, ")}입니다.` : "";
+  if (mixed.length) s += `${s ? " " : ""}${mixed.map(k => `${EVKN[k]}(${G[k].n}번)`).join("·")} 뒤는 엇갈렸습니다.`;
+  return s;
 }
 const CONC = {};
 function notesOf(city) {
@@ -1129,7 +1303,8 @@ function hero(city) {
     <div class="h-nums"><div><span>1년</span><b class="${clsL(s52)}">${pctL(s52)}</b></div><div><span>3개월</span><b class="${clsL(s12)}">${pctL(s12)}</b></div><div><span>이번 주</span><b class="${cls(s1)}">${pct(s1)}</b></div></div>
     ${money ? `<p class="h-money">${money}</p>` : ""}
     ${notesHtml(city)}
-    <div class="h-sig">${sigH}<div class="sig-sum">${sigSum(city, true)}</div></div>`;
+    <div class="h-sig">${sigH}<div class="sig-sum">${sigSum(city, true)}</div></div>
+    ${PAST[city] ? `<p class="h-past"><b>과거 비교</b>${esc(PAST[city].line)} <a href="#past">자세히</a></p>` : ""}`;
   heroChart(city);
 }
 // 두 도시 그래프는 같은 눈금으로 그린다. 도시마다 눈금을 따로 잡으면 부산의 +0.5% 언덕이 서울의 +10%만큼 커 보였다(2026-11-27).
@@ -1217,6 +1392,55 @@ function clock(el) {
   el.innerHTML = `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="시장 시계: 서울 ${ps ? ps.word : ""}, 부산 ${pb ? pb.word : ""}">${g}</svg>`;
 }
 clock(); VIS.push(() => clock());
+
+function pastSec() {
+  const sg2 = v => { if (!has(v)) return "–"; const r = +v.toFixed(2); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); };
+  const bar = (S, base) => `<div class="pa-bar${base ? " base" : ""}">` + [["u", S.u, "상승"], ["f", S.f, "보합"], ["d", S.d, "하락"]].filter(([, v]) => v > 0)
+    .map(([k, v, w]) => `<span class="${k}" style="flex:${v} 1 0">${base || v < 12 ? "" : `${w} ${v}%`}</span>`).join("") + `</div>`;
+  $("pastAn").innerHTML = ["seoul", "busan"].map(city => {
+    const P = PAST[city], c = CITY[city];
+    if (!P) return `<div class="card"><div class="card-h"><h3>${c.nm}</h3></div><p class="note">2012년 이후 자료를 받는 중입니다. 다음 갱신 때 채워집니다.</p></div>`;
+    const S = P.S, B = P.B, dw = P.cd > 0 ? "상승" : P.cd < 0 ? "하락" : "", dp = P.cd > 0 ? S.u : P.cd < 0 ? S.d : null;
+    const big = dw ? `12주 뒤에도 ${dw} <span class="${P.cd > 0 ? "up" : "down"}">${dp}%</span>` : `12주 뒤 상승 ${S.u}% · 하락 ${S.d}%`;
+    const c12 = P.same.map(o => o.c12), c26 = P.same.map(o => o.c26);
+    const q = (a, k) => pct(quant(a, k), 1);
+    const eps = P.eps.length ? `<div class="pa-h">비슷했던 최근 시기와 그 12주 뒤</div><ul class="pa-ep">${P.eps.map(e => {
+      const span = ymL(e.from) === ymL(e.to) ? ymL(e.from) : `${ymL(e.from)}~${ymL(e.to)}`;
+      return `<li><span>${span}</span><span>${e.after ? `${esc(e.after.word)} · <span class="${clsL(e.after.c12)}">${pctLZ(e.after.c12)}</span>` : "12주가 아직 안 지남"}</span></li>`; }).join("")}</ul>` : "";
+    return `<div class="card" style="--cc:var(${c.col})"><div class="card-h"><div><h3><span style="color:var(${c.col})">${c.nm}</span> 지금 '${esc(PHW[P.cur])}'</h3>
+        <div class="q">${P.from} 같은 국면이었던 ${S.N}주, 그 12주(약 3개월) 뒤</div></div><span class="asof">${wkAsof}</span></div>
+      <div class="pa-big">${big}</div>${bar(S)}
+      <div class="pa-base"><span>${P.from} 모든 주로 보면 12주 뒤 상승 ${B.u}%, 보합 ${B.f}%, 하락 ${B.d}%입니다.</span>${bar(B, true)}</div>
+      <ul class="pa-l"><li>12주 누적 변동률은 중앙값 <b class="${clsL(median(c12))}">${pctLZ(median(c12))}</b>(가운데 절반 ${q(c12, 0.25)} ~ ${q(c12, 0.75)})입니다.</li>
+        ${c26.some(has) ? `<li>26주(약 6개월) 누적 변동률은 중앙값 <b class="${clsL(median(c26))}">${pctLZ(median(c26))}</b>(가운데 절반 ${q(c26, 0.25)} ~ ${q(c26, 0.75)})입니다.</li>` : ""}
+        ${S.N && S.N < 30 ? `<li>같은 국면이었던 주가 적어 참고용입니다.</li>` : ""}</ul>${eps}</div>`;
+  }).join("");
+  // 전환 신호 점검
+  const sigCol = city => { const P = PAST[city], c = CITY[city]; if (!P) return "";
+    const rows = P.sigs.map(s => `<tr><td>${esc(s.def.n)}</td><td><span class="on-chip${s.on ? " on" : ""}">${s.on ? "켜짐" : "꺼짐"}</span><span class="dim">${esc(s.val)}</span></td>
+      <td class="n" data-l="앞서 켜짐">${s.nT ? `${s.nT}번 중 ${s.hit}번` : "–"}</td><td class="n" data-l="켜진 뒤 맞음">${s.ev ? `${s.ev}번 중 ${s.ok}번` : "–"}</td></tr>`).join("");
+    return `<div style="--cc:var(${c.col});min-width:0"><div class="ps-h">${c.nm} · ${P.tw} 신호</div><p class="ps-sum">${esc(P.sigSum)}</p>
+      <div class="pt-w"><table class="pt sg"><thead><tr><th>신호</th><th>지금</th><th>앞서 켜짐</th><th>켜진 뒤 맞음</th></tr></thead><tbody>${rows}</tbody></table></div></div>`; };
+  const tn = city => PAST[city] ? `${CITY[city].nm} 하락 전환 ${PAST[city].kind === "up2dn" ? PAST[city].nT : PAST[city].nT2}번·상승 전환 ${PAST[city].kind === "dn2up" ? PAST[city].nT : PAST[city].nT2}번` : "";
+  $("pastSig").innerHTML = `<div class="card-h"><div><h3>전환 신호 점검</h3><div class="q">지금 방향이 바뀔 때 먼저 나타난다고 알려진 신호가 과거에 실제로 맞았는지</div></div></div>
+    <div class="row2">${sigCol("seoul")}${sigCol("busan")}</div>
+    <p class="note">전환은 4주 평균 주간 변동률의 상승·하락이 8주 넘게 이어지다 반대로 바뀐 때입니다(${["seoul", "busan"].map(tn).filter(Boolean).join(", ")}).
+      '앞서 켜짐'은 전환 전 26주 안에 신호가 켜진 적이 있는 경우, '켜진 뒤 맞음'은 신호가 새로 켜진 뒤 26주 안에 전환이 온 경우입니다(아직 26주가 안 지난 신호는 뺌).
+      기준값(5, 100, ±0.01%)은 미리 정한 하나만 썼습니다. 지수 값은 4주 평균입니다.</p>`;
+  // 정책·금리 발표 뒤
+  const cell = r => !r ? "–" : `<span class="${cls(r.b)}">${sg2(r.b)}</span> → <span class="${cls(r.a4)}">${sg2(r.a4)}</span> → ${has(r.a12) ? `<span class="${cls(r.a12)}">${sg2(r.a12)}</span>` : "…"}`;
+  const row = e => `<tr><td class="n">${e.date.slice(0, 4)}.${+e.date.slice(5, 7)}.${+e.date.slice(8, 10)}</td><td><span class="ev-k">${EVKN[e.kind]}</span>${esc(e.label)}</td><td class="n c" data-l="서울">${cell(e.at.seoul)}</td><td class="n c" data-l="부산">${cell(e.at.busan)}</td></tr>`;
+  const head = `<thead><tr><th>발표일</th><th>내용</th><th>서울</th><th>부산</th></tr></thead>`;
+  const shown = EVS.filter(e => e.at.seoul || e.at.busan), recent = shown.slice(-6).reverse(), older = shown.slice(0, -6).reverse();
+  const sum = ["seoul", "busan"].map(c => { const s = evSentence(c); return s ? `<li><b>${CITY[c].nm}</b>: ${s}</li>` : ""; }).join("");
+  $("pastEv").innerHTML = `<div class="card-h"><div><h3>정책·금리 발표 뒤</h3><div class="q">발표 전 4주 → 발표 뒤 1~4주 → 9~12주의 평균 주간 변동률(%)</div></div></div>
+    ${sum ? `<ul class="pe-sum">${sum}</ul>` : ""}
+    <div class="pt-w"><table class="pt ev">${head}<tbody>${recent.map(row).join("")}</tbody></table></div>
+    ${older.length ? `<div class="foldy"><details><summary>지난 발표 모두 보기<span>${older.length}건</span></summary><div class="pt-w"><table class="pt ev">${head}<tbody>${older.map(row).join("")}</tbody></table></div></details></div>` : ""}
+    <p class="note">±0.01%p 안의 차이는 비슷한 것으로 셌습니다. 같은 때에 다른 일(금리, 대출, 계절)도 함께 움직여, 발표 때문이라고 단정할 수는 없습니다.
+      기준금리 날짜는 한국은행 ECOS 의 적용일이고, 대책은 발표일입니다. 9~12주가 아직 안 지난 칸은 비어 있습니다.</p>`;
+}
+pastSec();
 $("cyAsof").textContent = wkAsof;
 $("clockCap").textContent = "큰 점이 지금 위치이고, 흐린 점은 4주 간격으로 6개월 전까지의 위치입니다. 위쪽은 상승, 아래쪽은 하락입니다. 왼쪽은 그 폭이 커지는 중, 오른쪽은 줄어드는 중입니다. 가운데에서 멀수록 움직임이 크고, 시장은 보통 시계 방향으로 돕니다.";
 
@@ -2054,7 +2278,8 @@ function brief(city) {
   SUMMARY.cities[city] = { name: c.nm, word: ph ? ph.word : "", dir: ph ? ph.dir : "flat", phase: ph ? ph.key : "", pace: ph ? pct(ph.now) : "",
     sub: mo.short, tag: mo.tag, run, long: mo.long, bullets: L.map(([k, v]) => [k, plain(v)]),
     con: (CONC[city] || {}).con || "", ev: (CONC[city] || {}).ev || "", wow: ((CONC[city] || {}).wow || []).map(plain), watch: ((CONC[city] || {}).watch || []).map(plain),
-    sig: SIG[city].list.map(x => ({ g: x.g, label: x.label, ar: x.ar, d: x.d, na: !!x.na })), sigSum: sigSum(city, false) };
+    sig: SIG[city].list.map(x => ({ g: x.g, label: x.label, ar: x.ar, d: x.d, na: !!x.na })), sigSum: sigSum(city, false),
+    past: PAST[city] ? { line: PAST[city].line, sig: PAST[city].sigSum, ev: evSentence(city) } : null };
   const el = $(`brief-${city}`); el.style.setProperty("--cc", `var(${c.col})`);
   el.innerHTML = `<div class="b-city">${c.nm} 아파트</div><ul>${L.map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
 }

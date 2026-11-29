@@ -189,8 +189,10 @@ Write-Host "  최신 주 $latestWeek ($($latestDate.ToString('yyyy-MM-dd')) 기�
 # 받을 주간 계열: (표, 지역 코드, 기간 길이)
 $weeklyJobs = [System.Collections.Generic.List[object]]::new()
 foreach ($r in $config.regions) {
-    foreach ($t in "sale", "jeonse") { $weeklyJobs.Add(@{ t = $t; cls = [int]$r.cls; weeks = [int]$config.rone.weeksLong }) }
-    if ($r.demand) { foreach ($t in "buy", "rent") { $weeklyJobs.Add(@{ t = $t; cls = [int]$r.cls; weeks = [int]$config.rone.weeksLong }) } }
+    # hist 도시(서울·부산)는 표가 시작하는 주(rone.histFrom)부터 받는다(고도화 3단계 '과거와 비교', 2026-11-29).
+    $hf = { param($t) if ($r.hist -and $config.rone.histFrom.$t) { [DateTime]::ParseExact([string]$config.rone.histFrom.$t, "yyyy-MM-dd", $null) } else { $null } }
+    foreach ($t in "sale", "jeonse") { $weeklyJobs.Add(@{ t = $t; cls = [int]$r.cls; weeks = [int]$config.rone.weeksLong; from = (& $hf $t) }) }
+    if ($r.demand) { foreach ($t in "buy", "rent") { $weeklyJobs.Add(@{ t = $t; cls = [int]$r.cls; weeks = [int]$config.rone.weeksLong; from = (& $hf $t) }) } }
     # 권역·구는 보통 weeksShort(1년)만 받는다. districtWeeks 가 있는 도시(부산)는 더 길게(내 분양권 칸의 계약 뒤 변화, 2026-11-28).
     $dw = if ($r.districtWeeks) { [int]$r.districtWeeks } else { [int]$config.rone.weeksShort }
     foreach ($g in @($r.groups)) {
@@ -214,7 +216,7 @@ $reqs = [System.Collections.Generic.List[object]]::new()
 foreach ($j in $weeklyJobs) {
     $key = "$($j.t):$($j.cls)"
     if (-not $hist.weekly.ContainsKey($key)) { $hist.weekly[$key] = @{} }
-    $wantFrom = $latestDate.AddDays(-7 * ($j.weeks - 1))
+    $wantFrom = if ($j.from) { $j.from } else { $latestDate.AddDays(-7 * ($j.weeks - 1)) }
     $have = @($hist.weekly[$key].Keys | Sort-Object)
     $from = $wantFrom
     if ($have.Count -and $have[0] -le (Get-WeekId $wantFrom)) {
@@ -304,6 +306,27 @@ foreach ($e in $config.ecos) {
         Write-Warning "ECOS $($e.key) 실패: $($_.Exception.Message)"
     }
 }
+# 기준금리 변경일: 최근 70일 일별 값에서 바뀐 날을 찾아 ecos.baseRateChg(날짜 -> 바뀐 뒤 값)에 쌓는다. 월간 값으로는 결정일을 몰라
+# '정책·금리 발표 뒤 반응'의 앞뒤 주를 가를 수 없다. 2012~2026-08 변경일은 config.rateChanges 에 있다(고도화 3단계, 2026-11-29).
+try {
+    $days = [System.Collections.Generic.List[object]]::new()
+    $dFrom = $nowKst.AddDays(-70).ToString("yyyyMMdd"); $dTo = $nowKst.ToString("yyyyMMdd")
+    for ($from = 1; $from -le 120; $from += 10) {
+        $uri = "https://ecos.bok.or.kr/api/StatisticSearch/$([uri]::EscapeDataString($ecosKey))/json/kr/$from/$($from + 9)/722Y001/D/$dFrom/$dTo/0101000"
+        $resp = Invoke-RestMethod -Uri $uri -Headers $ua -TimeoutSec 30
+        if ($resp.RESULT) { break }
+        $page = @($resp.StatisticSearch.row)
+        foreach ($r in $page) { if ([string]$r.TIME -match '^\d{8}$' -and [string]$r.DATA_VALUE -match '^-?[\d.]+$') { $days.Add(@([string]$r.TIME, [double]$r.DATA_VALUE)) } }
+        if ($page.Count -lt 10) { break }
+        Start-Sleep -Milliseconds 200
+    }
+    if (-not $hist.ecos.ContainsKey("baseRateChg")) { $hist.ecos["baseRateChg"] = @{} }
+    $days = @($days | Sort-Object { $_[0] })
+    for ($i = 1; $i -lt $days.Count; $i++) {
+        if ($days[$i][1] -ne $days[$i - 1][1]) { $t = $days[$i][0]; $hist.ecos["baseRateChg"]["$($t.Substring(0, 4))-$($t.Substring(4, 2))-$($t.Substring(6, 2))"] = $days[$i][1] }
+    }
+    Write-Host "  기준금리 일별 $($days.Count)일"
+} catch { Write-Warning "ECOS 기준금리 일별 실패: $($_.Exception.Message)" }
 $status["ecos"] = [ordered]@{ ok = ($ecosFailed.Count -eq 0); note = if ($ecosFailed.Count) { "$($ecosFailed -join ', ') 은 저장해 둔 값입니다" } else { "" } }
 
 Write-History $hist
@@ -453,6 +476,19 @@ foreach ($key in ($hist.weekly.Keys | Sort-Object)) {
 $toPairs = { param($m) , @($m.Keys | Sort-Object | ForEach-Object { , @($_, $m[$_]) }) }
 $monthly = [ordered]@{}; foreach ($k in ($hist.monthly.Keys | Sort-Object)) { $monthly[$k] = & $toPairs $hist.monthly[$k] }
 $ecos = [ordered]@{}; foreach ($k in ($hist.ecos.Keys | Sort-Object)) { $ecos[$k] = & $toPairs $hist.ecos[$k] }
+# 2012년 이후 주간 지수(hist 도시): 매매 날짜를 축으로 네 계열을 나란히 둔다. 화면의 '과거와 비교'가 쓴다(고도화 3단계, 2026-11-29).
+# 위 weekly(최근 weeksLong 주)와 따로 두어, 지금 화면의 그래프·계산은 그대로다.
+$long = [ordered]@{}
+foreach ($r in @($config.regions | Where-Object { $_.hist })) {
+    $sk = $hist.weekly["sale:$($r.cls)"]; if (-not $sk) { continue }
+    $ids = @($sk.Keys | Where-Object { $_ -le $shownWeek } | Sort-Object)
+    $o = [ordered]@{ dates = @($ids | ForEach-Object { $hist.weekDates[$_] }) }
+    foreach ($t in "sale", "jeonse", "buy", "rent") {
+        $m = $hist.weekly["$($t):$($r.cls)"]
+        $o[$t] = @($ids | ForEach-Object { if ($m -and $m.ContainsKey($_)) { $m[$_] } else { $null } })
+    }
+    $long[$r.key] = $o
+}
 
 $data = [ordered]@{
     generated = $nowKst.ToString("yyyy-MM-dd HH:mm")
@@ -464,11 +500,13 @@ $data = [ordered]@{
         dates  = @($axisWeeks | ForEach-Object { $hist.weekDates[$_] })
         series = $series
     }
+    long      = $long
     monthly   = $monthly
     ecos      = $ecos
     news      = $news
     meta      = [ordered]@{ monthly = $config.rone.monthly; ecos = $config.ecos; regions = $config.regions; provinces = $config.provinces
-                            population = $config.population; policies = $config.policies; events = $config.events }
+                            population = $config.population; policies = $config.policies; events = $config.events
+                            policyHistory = $config.policyHistory; rateChanges = $config.rateChanges }
     status    = $status
 }
 $json = ConvertTo-Json $data -Depth 12 -Compress

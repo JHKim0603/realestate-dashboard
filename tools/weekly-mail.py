@@ -557,7 +557,7 @@ def brief_block():
         out += card(f'<div style="font-size:13px;font-weight:800;color:{CITY_COL[c]}">{esc(x["name"])} 아파트</div>'
                     f'<div style="font-size:22px;font-weight:800;color:{col};letter-spacing:-0.4px;margin-top:2px">{esc(x["word"])}</div>'
                     + (f'<div style="font-size:14.5px;font-weight:700;color:{INK};line-height:1.55;margin-top:4px">{con}</div>' if con else "")
-                    + f'<div style="font-size:13px;color:{INK3 if con else INK2};line-height:1.6;margin:2px 0 6px">{ev}</div>{bullets(mail_b(notes + x["bullets"]))}', DIR_BAR.get(d))
+                    + f'<div style="font-size:13px;color:{INK3 if con else INK2};line-height:1.6;margin:2px 0 6px">{ev}</div>{bullets(mail_b(notes + x["bullets"]))}{past_html(x)}', DIR_BAR.get(d))
     if SUM.get("common"):
         out += sec("전국과 금리") + card(bullets(SUM["common"]))
     return out
@@ -705,8 +705,19 @@ def brief_short():
         out += card(f'<div style="font-size:13px;font-weight:800;color:{CITY_COL[c]}">{esc(x["name"])} 아파트</div>'
                     f'<div style="font-size:20px;font-weight:800;color:{col};letter-spacing:-0.4px;margin-top:2px">{esc(x["word"])}</div>'
                     + (f'<div style="font-size:14px;font-weight:700;color:{INK};line-height:1.55;margin-top:4px">{x.get("con") or ""}</div>' if x.get("con") else "")
-                    + f'<div style="font-size:13px;color:{INK3};line-height:1.6;margin-top:2px">{x.get("ev") or ""}</div>', DIR_BAR.get(d))
+                    + f'<div style="font-size:13px;color:{INK3};line-height:1.6;margin-top:2px">{x.get("ev") or ""}</div>{past_html(x, False)}', DIR_BAR.get(d))
     return out
+
+
+def past_html(x, full=True):
+    """과거와 비교(고도화 3단계, 2026-11-29): 화면이 센 같은 국면 뒤 흐름과 전환 신호(SUMMARY.cities[c].past)."""
+    p = x.get("past") or {}
+    if not p.get("line"):
+        return ""
+    L = [f'<b style="color:{INK}">과거 비교</b> {esc(p["line"])}']
+    if full and p.get("sig"):
+        L.append(f'<b style="color:{INK}">전환 신호</b> {esc(p["sig"])}')
+    return f'<div style="font-size:13px;color:{INK2};line-height:1.65;border-top:1px dashed {GRID};margin-top:8px;padding-top:6px">{"<br>".join(L)}</div>'
 
 
 NAME = CFG.get("title") or "부동산 시장 Dashboard"
