@@ -476,8 +476,11 @@ def city_block(c):
         money = (f"중위 가격 아파트({int(medm[5:7])}월 약 {won(P_)})로 환산하면 "
                  + ("<b>1년 동안 가격 변화가 거의 없습니다</b>." if dd == "flat" else f"<b>1년 동안 약 {won(delta)} {'오른' if dd == 'up' else '내린'} 셈</b>입니다."))
     sg = signals(c)
-    n_up, n_dn = sum(1 for x in sg["list"] if x[1] > 0), sum(1 for x in sg["list"] if x[1] < 0)
-    sig = ", ".join(span(f"{'▲' if x[2] > 0 else '▼' if x[2] < 0 else '–'} {esc(x[0])}", RISE if x[1] > 0 else FALL if x[1] < 0 else INK3, 650) for x in sg["list"])
+    # 방향 종합(2026-11-29): 화면이 판정한 지수 9개(SUMMARY.sig)를 그대로 쓴다. 요약을 못 읽은 날만 예전 신호 5개를 여기서 계산한다.
+    sm = (SUM.get("cities") or {}).get(c) or {}
+    lst = [(x["label"], x["d"], x["ar"]) for x in sm["sig"] if not x.get("na")] if sm.get("sig") else sg["list"]
+    n_up, n_dn = sum(1 for x in lst if x[1] > 0), sum(1 for x in lst if x[1] < 0)
+    sig = ", ".join(span(f"{'▲' if x[2] > 0 else '▼' if x[2] < 0 else '–'} {esc(x[0])}", RISE if x[1] > 0 else FALL if x[1] < 0 else INK3, 650) for x in lst)
     hn = heat_now(c)
     rows = [(n, chg(W(f"sale:{cd}"), 4)) for n, cd, _ in DIST[c]]
     rows = sorted([r for r in rows if has(r[1])], key=lambda r: -r[1])
@@ -493,7 +496,7 @@ def city_block(c):
   {img(f"hero-{c}.png", 600, f"{nm} 집값 1년 흐름")}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="6" style="margin-top:2px"><tr>{cell("이번 주", s1, 2)}{cell("3개월", s12, dg_l(s12))}{cell("1년", s52, dg_l(s52))}</tr></table>
   <div style="font-size:14px;color:{INK2};line-height:1.6;margin-top:4px">{money}</div>
-  <div style="font-size:13px;line-height:1.7;margin-top:6px">{sig}<br><span style="color:{INK3};font-size:12px">{"빨강은 집값을 올리는 요인, 파랑은 내리는 요인입니다(▲▼는 지표의 방향). " if c == "seoul" else ""}상승 요인 {n_up}개, 하락 요인 {n_dn}개입니다.</span></div>
+  <div style="font-size:13px;line-height:1.7;margin-top:6px">{sig}<br><span style="color:{INK3};font-size:12px">{"빨강은 집값을 올리는 요인, 파랑은 내리는 요인입니다(▲▼는 지표의 방향). " if c == "seoul" else ""}{esc(sm["sigSum"]) if sm.get("sigSum") else f"상승 요인 {n_up}개, 하락 요인 {n_dn}개입니다."}</span></div>
   <div style="border-top:1px dashed {GRID};margin-top:10px;padding-top:8px;font-size:13.5px;color:{INK2};line-height:1.65">
     <b style="color:{INK}">최근 4주 변동률로 보면</b> 상승 {n_r}곳, 보합 {len(rows) - n_r - n_d}곳, 하락 {n_d}곳입니다.<br>많이 오른 {unit}: {top3}<br>많이 내린 {unit}: {bot3}
     {img(f"map-{c}.png", 600, f"{nm} 구별 최근 4주 변동 지도")}

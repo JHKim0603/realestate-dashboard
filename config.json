@@ -25,9 +25,11 @@
       { "key": "buyerRes.outSeoul", "id": "A_2024_00609", "name": "매입자 거주지: 관할 시도 밖(서울 거주)", "unit": "호", "itm": 100001, "months": 36, "grp": { "seoul": 900002, "busan": 900003 }, "cls": { "seoul": 500004, "busan": 500004 } },
       { "key": "buyerRes.outOther", "id": "A_2024_00609", "name": "매입자 거주지: 관할 시도 밖(기타)", "unit": "호", "itm": 100001, "months": 36, "grp": { "seoul": 900002, "busan": 900003 }, "cls": { "seoul": 500005, "busan": 500005 } },
       { "key": "buyerAge.u20", "id": "A_2024_00610", "name": "매입자 연령대: 20대 이하", "unit": "호", "itm": 100001, "months": 36, "grp": { "seoul": 900002, "busan": 900003 }, "cls": { "seoul": 500002, "busan": 500002 } },
-      { "key": "buyerAge.a30", "id": "A_2024_00610", "name": "매입자 연령대: 30대", "unit": "호", "itm": 100001, "months": 36, "grp": { "seoul": 900002, "busan": 900003 }, "cls": { "seoul": 500003, "busan": 500003 } }
+      { "key": "buyerAge.a30", "id": "A_2024_00610", "name": "매입자 연령대: 30대", "unit": "호", "itm": 100001, "months": 36, "grp": { "seoul": 900002, "busan": 900003 }, "cls": { "seoul": 500003, "busan": 500003 } },
+      { "key": "txIdx", "id": "A_2024_00178", "name": "아파트 실거래가격지수", "unit": "지수", "itm": 100001, "cls": { "national": 500001, "seoul": 500007, "busan": 500008 } },
+      { "key": "convRate", "id": "A_2024_00155", "name": "전월세전환율", "unit": "%", "itm": 100001, "cls": { "national": 500001, "seoul": 500006, "busan": 500007 } }
     ],
-    "//monthlyMore": "rentIdx~buyerAge 는 6차 화면(2026-11-16)에 더한 표. 매입자 표 두 개(00609 거주지별, 00610 연령대별)는 지역을 CLS_ID 가 아니라 GRP_ID(서울 900002, 부산 900003)로 고르고, CLS_ID 는 분류(합계·관할시도외 등)다. 두 표의 합계는 같아 거주지별 합계 하나만 받는다. months 는 그 표만 받을 기간(개월).",
+    "//monthlyMore": "rentIdx~buyerAge 는 6차 화면(2026-11-16)에 더한 표. 매입자 표 두 개(00609 거주지별, 00610 연령대별)는 지역을 CLS_ID 가 아니라 GRP_ID(서울 900002, 부산 900003)로 고르고, CLS_ID 는 분류(합계·관할시도외 등)다. 두 표의 합계는 같아 거주지별 합계 하나만 받는다. months 는 그 표만 받을 기간(개월). txIdx(아파트 실거래가격지수)와 convRate(전월세전환율)는 고도화 2단계(2026-11-29)에 더했다(ROADMAP.md).",
     "monthsBack": 72
   },
 
@@ -43,7 +45,8 @@
     { "key": "csi.metro", "name": "주택가격전망 CSI(6대광역시)", "unit": "", "code": "511Y002", "item1": "FMFB", "item2": "F0002" },
     { "key": "csi.all", "name": "주택가격전망 CSI(전체)", "unit": "", "code": "511Y002", "item1": "FMFB", "item2": "99988" },
     { "key": "houses.seoul", "name": "주택 수(주택보유수, 서울)", "unit": "천호", "code": "901Y106", "item1": "HSEO", "cycle": "A" },
-    { "key": "houses.busan", "name": "주택 수(주택보유수, 부산)", "unit": "천호", "code": "901Y106", "item1": "HBUS", "cycle": "A" }
+    { "key": "houses.busan", "name": "주택 수(주택보유수, 부산)", "unit": "천호", "code": "901Y106", "item1": "HBUS", "cycle": "A" },
+    { "key": "hloan", "name": "주택관련대출 잔액(예금취급기관, 전국)", "unit": "십억원", "code": "151Y005", "item1": "11100A0" }
   ],
   "//ecosCycle": "cycle 이 A 인 항목은 연간 통계라 연도(2024)로 받고 저장한다. 미분양 비율의 분모로 쓴다.",
   "ecosMonths": 72,

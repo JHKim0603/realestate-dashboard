@@ -132,6 +132,8 @@
   .h-money b { color: var(--ink); }
   .h-sig { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .sig { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 650; border-radius: 999px; padding: 4px 10px 4px 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2); }
+  .sg-l { font-size: 12px; font-weight: 750; color: var(--ink-3); margin: 0 0 0 4px; }
+  .sg-l:first-child { margin-left: 0; }
   .sig i { font-style: normal; font-size: 12px; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--raised); color: var(--ink-3); }
   .sig.p { border-color: color-mix(in srgb, var(--rise) 35%, var(--border)); background: color-mix(in srgb, var(--rise) 8%, var(--surface)); color: var(--ink); }
   .sig.p i { background: var(--rise); color: var(--surface); }
@@ -744,6 +746,7 @@ const tw = (s, f = 12) => { let w = 0; for (const ch of String(s)) w += /[ㄱ-�
 // 주간 변동률과 4주 평균 주간 변동률은 한 주에 0.0x% 단위로 움직여 소수 둘째 자리로 둔다(이 저장소의 예외, CLAUDE.md).
 const dgL = x => has(x) && Math.abs(x) >= 9.95 ? 0 : 1;
 const pctL = x => pct(x, dgL(x)), clsL = x => cls(x, dgL(x));
+const pctLZ = x => has(x) && clsL(x) === "flat" ? "보합" : pctL(x);
 const man = v => v >= 10000 ? (v / 10000).toFixed(1) + "만" : num(v);
 const won = w => { const a = Math.abs(w); if (a >= 1e8) return (a / 1e8).toFixed(1).replace(/\.0$/, "") + "억 원"; if (a >= 1e4) return num(Math.round(a / 1e4 / (a >= 1e7 ? 100 : 10)) * (a >= 1e7 ? 100 : 10)) + "만 원"; return num(a) + "원"; };
 
@@ -910,20 +913,42 @@ function hover(el, S, X, xl, xr, Wd, opt) {
 let SCALE = "same";
 try { if (!/^#mailshot-/.test(location.hash) && localStorage.getItem("re-scale-v1") === "own") SCALE = "own"; } catch (e) { /* 저장소를 못 쓰면 기본값 */ }
 // 신호 칩: 화살표(▲▼)는 지표 자체가 움직인 방향, 색은 집값에 주는 영향(빨강 = 상승 요인, 파랑 = 하락 요인)
+// 월간 시계열의 n개월 변동률(%)
+const chgM = (a, n) => a.length > n && a[a.length - 1 - n][1] ? (a[a.length - 1][1] / a[a.length - 1 - n][1] - 1) * 100 : null;
+// 방향 종합(2026-11-29, 고도화 2단계): 지수 9개를 '집값을 올리는 쪽(d = 1)인가 내리는 쪽(−1)인가'로 같은 기준에 따라 판정한다.
+// 가격(집값·전세 3개월 ±0.1%, 실거래 3개월 ±0.2%), 심리·거래(매수우위·전세수급·전망 CSI 는 100 기준, 거래량 1년 전 대비 ±5%),
+// 공급·금리(미분양 1년 ±5% 는 늘면 내리는 쪽, 주담대 금리 6개월 ±0.1%p 는 오르면 내리는 쪽). 자료가 없는 지수는 na 로 세지 않는다.
+// 전에는 신호 5개(집값, 전세, 거래, 미분양, 매수심리)였다. 화면 카드, 판단 근거, 메일(SUMMARY.sig)이 이 한 곳의 계산을 쓴다.
 function signalsOf(city) {
   const code = CITY[city].code, s12 = chg(W(`sale:${code}`), 12), j12 = chg(W(`jeonse:${code}`), 12);
   const tr = M(`trade:${city}`).map(p => p[1]), ma = tr.slice(2).map((v, i) => (v + tr[i + 1] + tr[i]) / 3);
   const trch = ma.length > 12 ? (ma[ma.length - 1] / ma[ma.length - 13] - 1) * 100 : null;
   const un = E(`unsold.${city}`), uch = un.length > 12 ? (un[un.length - 1][1] / un[un.length - 13][1] - 1) * 100 : null;
-  const buy = last(W(`buy:${code}`));
+  const buy = last(W(`buy:${code}`)), rnt = last(W(`rent:${code}`)), csiA = E(city === "busan" ? "csi.metro" : "csi.seoul"), csi = last(csiA);
+  const tx = M(`txIdx:${city}`), tx3 = chgM(tx, 3), mt = E("mortgage"), dm = mt.length > 6 ? mt[mt.length - 1][1] - mt[mt.length - 7][1] : null;
   const lvl = (x, t) => !has(x) ? 0 : x > t ? 1 : x < -t ? -1 : 0;
   const mv = (x, t, u, d, f) => !has(x) ? "–" : x > t ? u : x < -t ? d : f;
-  return { trch, uch, ma, list: [
-    { label: `집값 ${mv(s12, 0.1, "상승", "하락", "보합")}`, ar: lvl(s12, 0.1), d: lvl(s12, 0.1), t: `매매가격 3개월 ${pct(s12, 1)}` },
-    { label: `전세 ${mv(j12, 0.1, "상승", "하락", "보합")}`, ar: lvl(j12, 0.1), d: lvl(j12, 0.1), t: `전세가격 3개월 ${pct(j12, 1)}` },
-    { label: `거래 ${mv(trch, 5, "증가", "감소", "비슷")}`, ar: lvl(trch, 5), d: lvl(trch, 5), t: `거래량(3개월 평균) 1년 전보다 ${pct(trch, 0)}` },
-    { label: `미분양 ${mv(uch, 5, "증가", "감소", "비슷")}`, ar: lvl(uch, 5), d: -lvl(uch, 5), t: `미분양 1년 전보다 ${pct(uch, 0)}` },
-    { label: has(buy) ? (buy >= 100 ? "매수 우위" : "매도 우위") : "매수심리 –", ar: has(buy) ? (buy >= 100 ? 1 : -1) : 0, d: has(buy) ? (buy >= 100 ? 1 : -1) : 0, t: `매수우위지수 ${has(buy) ? buy.toFixed(0) : "–"}(100 초과면 사려는 사람이 더 많음)` }] };
+  const c100 = v => !has(v) ? 0 : Math.round(v) > 100 ? 1 : Math.round(v) < 100 ? -1 : 0;
+  const r0 = v => has(v) ? String(Math.round(v)) : "–";
+  return { trch, uch, ma, tx3, list: [
+    { g: "가격", label: `집값 ${mv(s12, 0.1, "상승", "하락", "보합")}`, ar: lvl(s12, 0.1), d: lvl(s12, 0.1), na: !has(s12), t: `매매가격 3개월 ${pct(s12, 1)}` },
+    { g: "가격", label: `전세 ${mv(j12, 0.1, "상승", "하락", "보합")}`, ar: lvl(j12, 0.1), d: lvl(j12, 0.1), na: !has(j12), t: `전세가격 3개월 ${pct(j12, 1)}` },
+    { g: "가격", label: `실거래 ${mv(tx3, 0.2, "상승", "하락", "보합")}`, ar: lvl(tx3, 0.2), d: lvl(tx3, 0.2), na: !has(tx3), t: `실거래가격지수 3개월 ${pct(tx3, 1)}(${mAsof(lastKey(tx))})` },
+    { g: "심리·거래", label: has(buy) ? (c100(buy) > 0 ? "매수 우위" : c100(buy) < 0 ? "매도 우위" : "매수·매도 균형") : "매수심리 –", ar: c100(buy), d: c100(buy), na: !has(buy), t: `매수우위지수 ${r0(buy)}(100보다 크면 사려는 사람이 많음)` },
+    { g: "심리·거래", label: has(rnt) ? `전세 물건 ${c100(rnt) > 0 ? "부족" : c100(rnt) < 0 ? "여유" : "균형"}` : "전세수급 –", ar: c100(rnt), d: c100(rnt), na: !has(rnt), t: `전세수급지수 ${r0(rnt)}(100보다 크면 전세 물건이 모자람)` },
+    { g: "심리·거래", label: has(csi) ? `전망 ${c100(csi) > 0 ? "상승 우세" : c100(csi) < 0 ? "하락 우세" : "반반"}` : "전망 –", ar: c100(csi), d: c100(csi), na: !has(csi), t: `주택가격전망 CSI ${r0(csi)}${city === "busan" ? "(6대 광역시)" : ""}` },
+    { g: "심리·거래", label: `거래 ${mv(trch, 5, "증가", "감소", "비슷")}`, ar: lvl(trch, 5), d: lvl(trch, 5), na: !has(trch), t: `거래량(3개월 평균) 1년 전보다 ${pct(trch, 0)}` },
+    { g: "공급·금리", label: `미분양 ${mv(uch, 5, "증가", "감소", "비슷")}`, ar: lvl(uch, 5), d: -lvl(uch, 5), na: !has(uch), t: `미분양 1년 전보다 ${pct(uch, 0)}` },
+    { g: "공급·금리", label: `금리 ${mv(dm, 0.1, "상승", "하락", "보합")}`, ar: lvl(dm, 0.1), d: -lvl(dm, 0.1), na: !has(dm), t: `주택담보대출 금리 6개월 ${has(dm) ? (dm > 0 ? "+" : dm < 0 ? "−" : "") + Math.abs(dm).toFixed(2) + "%p" : "–"}(오르면 집값에 부담)` }
+  ] };
+}
+// 방향 종합 문장: 화면 카드(html)와 메일(text)이 같이 쓴다.
+function sigSum(city, html) {
+  const sg = SIG[city].list.filter(x => !x.na), nU = sg.filter(x => x.d > 0).length, nD = sg.filter(x => x.d < 0).length, nF = sg.length - nU - nD;
+  const ld = sg.filter(x => x.g === "심리·거래"), lU = ld.filter(x => x.d > 0).length, lD = ld.filter(x => x.d < 0).length;
+  const b = (c, t) => html ? `<b class="${c}">${t}</b>` : t;
+  const lead = !ld.length ? "" : lU === lD ? ` 심리·거래 지수는 상승 요인과 하락 요인이 ${lU}개씩입니다.` : ` 심리·거래 지수는 ${ld.length}개 중 ${lU > lD ? `${lU}개가 상승 요인` : `${lD}개가 하락 요인`}입니다.`;
+  return `지수 ${sg.length}개 중 ${b("up", `상승 요인 ${nU}개`)}, ${b("down", `하락 요인 ${nD}개`)}입니다${nF ? `(중립 ${nF}개)` : ""}.${lead}`;
 }
 const SIG = { seoul: signalsOf("seoul"), busan: signalsOf("busan") };
 // 속도: 주간 변동률의 4주 평균. ±0.01% 이내는 보합.
@@ -1066,6 +1091,11 @@ function notesOf(city) {
   const oc = city === "seoul" ? "busan" : "seoul", r = ur(city), ro = ur(oc), us = E(`unsold.${city}`), uch = SIG[city].uch;
   if (has(r) && has(ro) && ro > 0 && r >= 0.2 && r / ro >= 3)
     watch.push(`미분양이 ${num(last(us))}호로 주택의 <b>${r.toFixed(2)}%</b>입니다. ${CITY[oc].nm}(${ro.toFixed(2)}%)의 약 ${(r / ro).toFixed(0)}배입니다(${has(uch) && Math.abs(uch) >= 1 ? `1년 전보다 ${Math.abs(uch).toFixed(0)}% ${uch < 0 ? "감소" : "증가"}, ` : ""}${ymL(lastKey(us))}).`);
+  // 조사 시세(주간 매매가격지수)와 실거래가격지수가 같은 3개월 동안 반대로 움직였으면 적는다(2026-11-29, 둘 다 ±0.3% 넘을 때).
+  { const tx = M(`txIdx:${city}`), n = tx.length;
+    if (n > 3) { const lk = tx[n - 1][0], k0 = tx[n - 4][0], me = monthEnd(`sale:${code}`), t3 = chgM(tx, 3), sv = has(me[lk]) && has(me[k0]) ? (me[lk] / me[k0] - 1) * 100 : null;
+      if (has(t3) && has(sv) && Math.abs(t3) >= 0.3 && Math.abs(sv) >= 0.3 && (t3 > 0) !== (sv > 0))
+        watch.push(`조사 시세는 3개월 ${pctL(sv)}인데 실거래가격지수는 ${pctL(t3)}로 방향이 다릅니다(${mAsof(lk)}).`); } }
   return (CONC[city] = { con, ev, wow, watch });
 }
 function notesHtml(city) {
@@ -1087,8 +1117,9 @@ function hero(city) {
     const P = med * 1000, delta = P * (s52 / 100) / (1 + s52 / 100), d1 = cls(s52, 1);
     money = `중위 가격 아파트(${+medM.slice(5, 7)}월 약 ${won(P)})로 환산하면 ` + (d1 === "flat" ? `<b>1년 동안 가격 변화가 거의 없습니다</b>.` : `<b>1년 동안 약 ${won(delta)} ${d1 === "up" ? "오른" : "내린"} 셈</b>입니다.`);
   }
-  const sg = SIG[city].list, nUp = sg.filter(x => x.d > 0).length, nDn = sg.filter(x => x.d < 0).length;
-  const sigH = sg.map(x => `<span class="sig ${x.d > 0 ? "p" : x.d < 0 ? "n" : ""}" title="${esc(x.t)}"><i>${x.ar > 0 ? "▲" : x.ar < 0 ? "▼" : "–"}</i>${esc(x.label)}</span>`).join("");
+  const sg = SIG[city].list;
+  const sigH = sg.map((x, i) => (i === 0 || sg[i - 1].g !== x.g ? `<span class="sg-l">${esc(x.g)}</span>` : "") +
+    `<span class="sig ${x.d > 0 ? "p" : x.d < 0 ? "n" : ""}" title="${esc(x.t)}"><i>${x.ar > 0 ? "▲" : x.ar < 0 ? "▼" : "–"}</i>${esc(x.label)}</span>`).join("");
   const H = HEAT[city];
   el.className = `hero ${dir}`; el.style.setProperty("--cc", `var(${c.col})`);
   el.innerHTML = `<div class="h-top"><span class="h-city">${c.nm} 아파트</span>${has(H.now) ? `<span class="heat-chip ${heatCls(H.now)}" title="시장 온도: 아래 '거래와 심리'의 시장 온도 추이 설명 참고">시장 온도 <b>${H.now}</b>${heatLabel(H.now)}</span>` : ""}</div>
@@ -1098,7 +1129,7 @@ function hero(city) {
     <div class="h-nums"><div><span>1년</span><b class="${clsL(s52)}">${pctL(s52)}</b></div><div><span>3개월</span><b class="${clsL(s12)}">${pctL(s12)}</b></div><div><span>이번 주</span><b class="${cls(s1)}">${pct(s1)}</b></div></div>
     ${money ? `<p class="h-money">${money}</p>` : ""}
     ${notesHtml(city)}
-    <div class="h-sig">${sigH}<div class="sig-sum"><b class="up">상승 요인 ${nUp}개</b>, <b class="down">하락 요인 ${nDn}개</b>입니다.</div></div>`;
+    <div class="h-sig">${sigH}<div class="sig-sum">${sigSum(city, true)}</div></div>`;
   heroChart(city);
 }
 // 두 도시 그래프는 같은 눈금으로 그린다. 도시마다 눈금을 따로 잡으면 부산의 +0.5% 언덕이 서울의 +10%만큼 커 보였다(2026-11-27).
@@ -1141,7 +1172,7 @@ VIS.push(() => { heroChart("seoul"); heroChart("busan"); });
 const lastTrade = lastKey(M("trade:seoul"));
 $("asof").textContent = `${wkAsof} 반영, ${D.generated} 갱신`;
 // 신호 칩 설명은 두 카드에 똑같이 되풀이되어(2026-11-28 점검) 여기 한 번만 둔다. 카드에는 요인 개수만 남긴다.
-const freshNote = () => { $("fresh").innerHTML = `신호의 빨강은 집값을 올리는 요인, 파랑은 내리는 요인입니다(▲▼는 지표의 방향). 집값·전세·매수심리는 <b>${wkAsof}</b> 기준입니다(한국부동산원 주간 통계, 매주 목요일 발표). 거래·미분양·월세·매입자·금리는 <b>${mAsof(lastTrade)}</b>의 월간 통계입니다(신고와 집계에 1~2개월 걸림). 큰 글자는 최근 4주 평균 주간 변동률의 방향과, 그 폭이 3개월 전보다 커졌는지 줄었는지로 정합니다. 화살표 기울기는 지금 속도입니다. ` +
+const freshNote = () => { $("fresh").innerHTML = `신호의 빨강은 집값을 올리는 요인, 파랑은 내리는 요인입니다(▲▼는 지표의 방향). 집값·전세·매수우위·전세수급은 <b>${wkAsof}</b> 기준입니다(한국부동산원 주간 통계, 매주 목요일 발표). 실거래·거래·전망·미분양·금리는 월간 통계입니다(신고와 집계에 1~2개월 걸려 실거래·거래는 <b>${mAsof(lastTrade)}</b>, 지수마다 달은 지수 현황판에 있습니다). 큰 글자는 최근 4주 평균 주간 변동률의 방향과, 그 폭이 3개월 전보다 커졌는지 줄었는지로 정합니다. 화살표 기울기는 지금 속도입니다. ` +
   (SCALE === "own" ? "지금은 도시마다 눈금이 달라, 두 그래프의 높이로 크기를 견줄 수 없습니다." : "두 도시 그래프는 같은 눈금입니다."); };
 freshNote();
 
@@ -1239,6 +1270,19 @@ function scoreCard() {
       how: "전셋값이 매매가보다 많이 오르면 집값 대비 전세 비율(전세가율)이 높아져, 적은 돈으로 집을 살 수 있는 여지가 커집니다.",
       care: "이사철(봄·가을)에는 계절 요인으로 더 움직이기도 합니다.",
       chart: () => ({ series: two(ts(rebase(J("seoul"))), ts(rebase(J("busan")))), base: 0, yf: v => sgnF(v), tf: v => pctL(v), label: "전세가격지수 누적 변동률(그래프 첫 주 = 0%)" }) },
+    { k: "txIdx", n: "실거래가격지수", src: "한국부동산원 월간, 두 달쯤 늦게 발표",
+      cell: c => { const a = M(`txIdx:${c}`), n = a.length; if (n < 4) return { v: "–", vc: "", d: "자료를 받는 중입니다" };
+        const y = chgM(a, 12), t3 = chgM(a, 3), lk = a[n - 1][0], k0 = a[n - 4][0], me = monthEnd(`sale:${CITY[c].code}`);
+        const sv = has(me[lk]) && has(me[k0]) ? (me[lk] / me[k0] - 1) * 100 : null;
+        const i = !has(t3) || !has(sv) ? "" : Math.abs(t3) < 0.05 || Math.abs(sv) < 0.05 ? `같은 3개월 동안 조사 시세는 ${pctLZ(sv)}입니다.`
+          : (t3 > 0) === (sv > 0) ? `같은 3개월 동안 조사 시세(${pctL(sv)})와 같은 쪽입니다.` : `같은 3개월 동안 조사 시세(${pctL(sv)})와 반대쪽입니다.`;
+        return { v: pctLZ(y), vc: clsL(y), d: `1년 · 3개월 ${pctLZ(t3)} · ${ymL(lk)}`, i }; },
+      sp: () => sparkPair(...both(c => vals(M(`txIdx:${c}`).slice(-25))), true),
+      what: "실제로 신고된 아파트 거래 가격으로 만든 지수입니다. 같은 집의 앞뒤 거래를 견줘 가격 변화를 잽니다.",
+      who: "한국부동산원이 매월 발표합니다. 거래 신고를 모아 계산해 두 달쯤 늦게 나옵니다.",
+      how: "주간 매매가격지수(조사 시세)와 같은 쪽이면 흐름을 믿을 만하고, 반대쪽이면 시세 조사가 실제 거래를 늦게 따라가고 있을 수 있습니다.",
+      care: "거래가 적은 달에는 몇 건의 거래로 크게 움직일 수 있습니다.",
+      chart: () => ({ monthly: true, series: two(ts(rebase(M("txIdx:seoul").slice(-60))), ts(rebase(M("txIdx:busan").slice(-60)))), base: 0, yf: v => sgnF(v), tf: v => pctL(v), label: "실거래가격지수 누적 변동률(그래프 첫 달 = 0%)" }) },
     { g: "심리·수급", gs: "사려는 사람과 기대가 어느 쪽인가, 가격보다 먼저 돌아서기도 합니다" },
     { k: "buy", n: "매수우위지수", src: wk,
       cell: c => { const b = B(c), v = last(b), a = wkAgo(b, 12);
@@ -1316,6 +1360,17 @@ function scoreCard() {
       how: "오르면 같은 소득으로 빌릴 수 있는 돈이 줄어 매수 부담이 커집니다.",
       care: "실제 대출 금리는 은행, 상품, 신용도에 따라 다릅니다.",
       chart: () => ({ monthly: true, series: [{ name: "주담대", pts: ts(E("mortgage").slice(-60)), color: "--c-bronze" }, { name: "기준금리", pts: ts(E("baseRate").slice(-60)), color: "--c-nat", dash: true }], yf: v => `${v}%`, tf: v => `${v.toFixed(2)}%`, label: "주택담보대출 금리와 기준금리" }) },
+    { k: "hloan", n: "주택관련대출 잔액", src: "한국은행 가계대출(전국), 두 달쯤 늦게 발표", all: true,
+      cell: () => { const a = E("hloan"), n = a.length; if (n < 16) return { v: "–", vc: "", d: "자료를 받는 중입니다" };
+        const jo = v => `${v >= 0 ? "+" : "−"}${(Math.abs(v) / 1000).toFixed(1)}조 원`, i3 = a[n - 1][1] - a[n - 4][1], p3 = a[n - 13][1] - a[n - 16][1];
+        const i = i3 < 0 ? "최근 3개월 동안 줄었습니다." : p3 > 0 && i3 > p3 * 1.1 ? "1년 전보다 빨리 늘고 있습니다." : p3 > 0 && i3 < p3 * 0.9 ? "1년 전보다 천천히 늘고 있습니다." : "1년 전과 비슷한 속도로 늘고 있습니다.";
+        return { v: `${num(Math.round(a[n - 1][1] / 1000))}조 원`, vc: "", d: `3개월 ${jo(i3)} · 1년 전 같은 기간 ${jo(p3)} · ${ymL(a[n - 1][0])}`, i }; },
+      sp: () => ({ all: spark(E("hloan").slice(-25).map((p, i, a) => i ? p[1] - a[i - 1][1] : null).slice(1)) }),
+      what: "은행과 비은행 예금취급기관이 가계에 내준 주택 관련 대출(주택담보대출 등)의 잔액입니다.",
+      who: "한국은행 가계대출 통계로, 두 달쯤 뒤에 발표합니다.",
+      how: "빨리 늘면 빚을 내 집을 사는 수요가 많다는 뜻이고, 대출 규제나 금리 인상 뒤에는 늘어나는 속도가 줄어듭니다. 작은 그래프와 큰 그래프는 한 달 증가액입니다.",
+      care: "전국 합계라 서울과 부산을 나눠 볼 수 없습니다.",
+      chart: () => { const a = E("hloan").slice(-37); return { monthly: true, series: [{ name: "한 달 증가액", pts: ts(a.slice(1).map((p, i) => [p[0], (p[1] - a[i][1]) / 1000])), color: "--c-nat" }], base: 0, yf: v => `${v}조`, tf: v => `${v.toFixed(1)}조 원`, label: "주택관련대출 한 달 증가액(전국)" }; } },
     { g: "누가 사나·월세", gs: "수요의 성격" },
     { k: "rentIdx", n: "월세", src: "한국부동산원 월세통합지수, 매월 중순",
       cell: c => { const r = RENT[c], x = yoyOf(last(r), atAgo(r)), md = last(M(`rentMed:${c}`)); return { v: pctL(x), vc: clsL(x), d: `1년${has(md) ? ` · 중위 월세 ${num(md / 10)}만 원` : ""}` }; },
@@ -1325,6 +1380,14 @@ function scoreCard() {
       how: "전셋값이 오르거나 전세 물건이 줄면 월세로 옮기는 수요가 늘어 함께 오르기 쉽습니다.",
       care: "중위 월세는 그 달 조사한 월세의 가운데 값입니다.",
       chart: () => ({ monthly: true, series: two(ts(rebase(RENT.seoul.slice(-60))), ts(rebase(RENT.busan.slice(-60)))), base: 0, yf: v => sgnF(v), tf: v => pctL(v), label: "월세통합지수 누적 변동률(그래프 첫 달 = 0%)" }) },
+    { k: "convRate", n: "전월세전환율", src: "한국부동산원 월간, 매월 중순",
+      cell: c => { const a = M(`convRate:${c}`), v = last(a), p = atAgo(a); return { v: has(v) ? `${v.toFixed(1)}%` : "–", vc: "", d: `${has(p) ? `1년 전 ${p.toFixed(1)}% · ` : ""}${ymL(lastKey(a))}` }; },
+      sp: () => sparkPair(...both(c => vals(M(`convRate:${c}`).slice(-24))), false),
+      what: "전세 보증금을 월세로 바꿀 때 적용하는 연 이율입니다. 월세 × 12 ÷ (전세금 − 월세 보증금)으로 셉니다.",
+      who: "한국부동산원 월간 통계로, 매월 중순에 발표합니다.",
+      how: "높을수록 같은 집을 월세로 살 때 부담이 커서 전세를 찾는 사람이 늘기 쉽습니다.",
+      care: "지역 평균이라 단지와 면적마다 다릅니다.",
+      chart: () => ({ monthly: true, series: two(ts(M("convRate:seoul").slice(-60)), ts(M("convRate:busan").slice(-60))), yf: v => `${v}%`, tf: v => `${v.toFixed(2)}%`, label: "전월세전환율" }) },
     { k: "out", n: "외지인 매입", src: "다른 시·도 거주자가 산 비율, 월간",
       cell: c => { const a = BUY[c].out, v = last(a), p = atAgo(a); return { v: has(v) ? `${v.toFixed(1)}%` : "–", vc: "", d: has(p) ? `1년 전 ${p.toFixed(1)}% · ${ymL(lastKey(a))}` : "" }; },
       sp: () => sparkPair(...both(c => vals(BUY[c].out.slice(-24))), false),
@@ -1990,7 +2053,8 @@ function brief(city) {
   // 메일은 이 요약을 그대로 쓴다(큰 글자 = 국면, 제목의 숫자 = 4주 평균 주간 변동률).
   SUMMARY.cities[city] = { name: c.nm, word: ph ? ph.word : "", dir: ph ? ph.dir : "flat", phase: ph ? ph.key : "", pace: ph ? pct(ph.now) : "",
     sub: mo.short, tag: mo.tag, run, long: mo.long, bullets: L.map(([k, v]) => [k, plain(v)]),
-    con: (CONC[city] || {}).con || "", ev: (CONC[city] || {}).ev || "", wow: ((CONC[city] || {}).wow || []).map(plain), watch: ((CONC[city] || {}).watch || []).map(plain) };
+    con: (CONC[city] || {}).con || "", ev: (CONC[city] || {}).ev || "", wow: ((CONC[city] || {}).wow || []).map(plain), watch: ((CONC[city] || {}).watch || []).map(plain),
+    sig: SIG[city].list.map(x => ({ g: x.g, label: x.label, ar: x.ar, d: x.d, na: !!x.na })), sigSum: sigSum(city, false) };
   const el = $(`brief-${city}`); el.style.setProperty("--cc", `var(${c.col})`);
   el.innerHTML = `<div class="b-city">${c.nm} 아파트</div><ul>${L.map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
 }
