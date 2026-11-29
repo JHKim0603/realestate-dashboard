@@ -635,6 +635,77 @@ def status_block():
     return card(f'<div style="font-size:13.5px;color:{INK2};line-height:1.6"><b style="color:{INK}">자료 상태</b><br>{lines}</div>', WARN)
 
 
+# ---- 매일 메일(2026-11-29, 고도화 1단계) ----------------------------------------------------------------
+# 메일이 2026-11-28 부터 매일 나가는데 내용은 주간 형식이라 월~목에는 같은 조사가 되풀이됐다. 지난 메일에 담은 조사 주와 월간 통계 달을
+# .last-mail-state.json(워크플로가 실제 발송 뒤에만 커밋)에 남기고, 새 주간 조사가 들어온 날은 전체 요약, 그 밖의 날은 '오늘 달라진 것'과
+# 흐름 정리, 요즘 이슈, 일정만 담은 짧은 메일을 보낸다. 이번 메일의 상태는 mail-state.next.json 으로 남긴다.
+STATE_KEYS = [("mortgage", "주택담보대출 금리", lambda: E("mortgage")), ("csi", "주택가격전망 CSI", lambda: E("csi.seoul")),
+              ("trade", "거래량", lambda: M("trade:seoul")), ("unsold", "미분양", lambda: E("unsold.seoul")), ("jeonseRatio", "전세가율", lambda: M("jeonseRatio:seoul"))]
+cur_state = {"week": wk_date, **{k: (f()[-1][0] if f() else None) for k, _, f in STATE_KEYS}}
+try:
+    prev_state = json.loads((ROOT / ".last-mail-state.json").read_text(encoding="utf-8"))
+except Exception:
+    prev_state = {}
+FULL = prev_state.get("week") != cur_state["week"]
+(OUTDIR).mkdir(parents=True, exist_ok=True)
+(OUTDIR / "mail-state.next.json").write_text(json.dumps(cur_state, ensure_ascii=False), encoding="utf-8")
+DN = "월화수목금토일"
+now_k = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
+today_lab = f"{now_k.month}/{now_k.day}({DN[now_k.weekday()]})"
+
+
+def mon_val(k):
+    """새로 반영된 월간 통계 한 줄에 붙일 값(서울 기준, CSI 는 서울과 6대 광역시)."""
+    if k == "mortgage":
+        a = E("mortgage"); return f"{a[-1][1]:.2f}%" if a else ""
+    if k == "csi":
+        a, b = E("csi.seoul"), E("csi.metro"); return f"서울 {round(a[-1][1])}, 6대 광역시 {round(b[-1][1])}" if a and b else ""
+    if k == "jeonseRatio":
+        a, b = M("jeonseRatio:seoul"), M("jeonseRatio:busan"); return f"서울 {a[-1][1]:.1f}%, 부산 {b[-1][1]:.1f}%" if a and b else ""
+    if k == "unsold":
+        a, b = E("unsold.seoul"), E("unsold.busan"); return f"서울 {a[-1][1]:,.0f}호, 부산 {b[-1][1]:,.0f}호" if a and b else ""
+    return ""
+
+
+def today_block():
+    """메일 맨 위 '오늘 달라진 것': 새 조사 여부, 새로 반영된 월간 통계."""
+    pub = dt.date.fromisoformat(wk_date) + dt.timedelta(days=3)
+    if FULL and prev_state:
+        L = [f"<b>{wk_lab}</b>({pub.month}/{pub.day} 발표)가 새로 반영됐습니다. 아래에 이번 주 전체 요약을 담았습니다."]
+    elif FULL:
+        L = [f"{wk_lab} 기준 전체 요약입니다."]
+    else:
+        nd = now_k.date() + dt.timedelta(days=(3 - now_k.weekday()) % 7 or 7)
+        if now_k.weekday() == 3 and now_k.hour < 14:
+            nd = now_k.date()
+        L = [f"집값·전세 조사는 <b>{wk_lab}</b> 그대로입니다. 다음 발표는 {nd.month}/{nd.day}({DN[nd.weekday()]}) 14시입니다."]
+    if prev_state:
+        new = [(k, nm) for k, nm, _ in STATE_KEYS if cur_state.get(k) and cur_state.get(k) != prev_state.get(k)]
+        if new:
+            parts = [f"{int(cur_state[k][5:7])}월 {nm}" + (f"({mon_val(k)})" if mon_val(k) else "") for k, nm in new]
+            L.append(f"새로 반영된 월간 통계는 {', '.join(parts)}입니다. 대시보드 지수 현황판에서 자세히 볼 수 있습니다.")
+    # 뉴스는 바로 아래 '요즘 이슈'의 첫 문장과 같아 여기서는 되풀이하지 않는다.
+    return sec(f"오늘 달라진 것, {today_lab}") + card("".join(f'<div style="font-size:14px;color:{INK};line-height:1.65;margin-bottom:4px">{l}</div>' for l in L), "#2b4a7a")
+
+
+def brief_short():
+    """짧은 메일의 흐름 정리: 도시별 국면, 결론 문장, 근거 한 줄만(지난주 비교와 판단 근거는 새 조사가 들어온 날 메일에)."""
+    if not SUM.get("cities"):
+        return ""
+    out = sec("흐름 정리")
+    for c in ("seoul", "busan"):
+        x = SUM["cities"].get(c)
+        if not x:
+            continue
+        d = x.get("dir")
+        col = COLOR.get(d, INK) if d != "flat" else INK
+        out += card(f'<div style="font-size:13px;font-weight:800;color:{CITY_COL[c]}">{esc(x["name"])} 아파트</div>'
+                    f'<div style="font-size:20px;font-weight:800;color:{col};letter-spacing:-0.4px;margin-top:2px">{esc(x["word"])}</div>'
+                    + (f'<div style="font-size:14px;font-weight:700;color:{INK};line-height:1.55;margin-top:4px">{x.get("con") or ""}</div>' if x.get("con") else "")
+                    + f'<div style="font-size:13px;color:{INK3};line-height:1.6;margin-top:2px">{x.get("ev") or ""}</div>', DIR_BAR.get(d))
+    return out
+
+
 NAME = CFG.get("title") or "부동산 시장 Dashboard"
 s, b = W(f"sale:{CITY['seoul']['code']}"), W(f"sale:{CITY['busan']['code']}")
 
@@ -648,7 +719,9 @@ def head_of(c, ser):
 
 
 # 공통 규칙 7: 화면 제목, 메일 제목, 메일 머리, 보내는 사람에 같은 이름을 쓴다.
-subject = f"{NAME} - {wk_lab}, 서울 {head_of('seoul', s)}, 부산 {head_of('busan', b)}"
+subject = (f"{NAME} - {wk_lab}, 서울 {head_of('seoul', s)}, 부산 {head_of('busan', b)}" if FULL else
+           f"{NAME} - {today_lab} 뉴스·일정, 서울 {((SUM.get('cities') or {}).get('seoul') or {}).get('word') or trend_word(chg(s, 12))[0]}, "
+           f"부산 {((SUM.get('cities') or {}).get('busan') or {}).get('word') or trend_word(chg(b, 12))[0]}({wk_lab} 그대로)")
 link = (f'<a href="{esc(URL)}" style="display:inline-block;margin-top:12px;background:#2b4a7a;color:#ffffff;font-size:13px;font-weight:700;'
         f'text-decoration:none;padding:9px 16px;border-radius:6px">대시보드 열기</a>') if URL else ""
 # 메일 앱의 어두운 모드가 색을 멋대로 뒤집지 않게 밝은 화면 전용이라고 알린다(애플 메일 등은 따름. Gmail 앱은 무시할 수 있음).
@@ -663,20 +736,18 @@ body = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name
   {link}
 </td></tr>
 {status_block()}
-{brief_block()}
-{trend_block()}
+{today_block()}
+{brief_block() if FULL else brief_short()}
+{trend_block() if FULL else ""}
 {issue_news_block()}
-{sec("도시별 상세")}
-{city_block("seoul")}
-{city_block("busan")}
-{korea_block()}
+{(sec("도시별 상세") + city_block("seoul") + city_block("busan") + korea_block()) if FULL else ""}
 {sec("다가오는 일정")}
 {card(f'<div style="font-size:13.5px;color:{INK2};line-height:1.8">{schedule_block()}</div>')}
 <tr><td style="padding:10px 2px 0;font-size:12px;color:{INK3};line-height:1.6;{P}">자료: 한국부동산원 R-ONE, 한국은행 ECOS, 구글 뉴스. 지도: {esc((G or {}).get("src", ""))}.
-'1년 동안 약 얼마'는 중위 매매가격에 1년 지수 변동률을 적용한 어림값입니다. 매일 아침 8시에 보내는 메일입니다. 집값·전세 통계는 매주 목요일에 새로 나와 금요일 메일부터 들어갑니다.</td></tr>
+'1년 동안 약 얼마'는 중위 매매가격에 1년 지수 변동률을 적용한 어림값입니다. 매일 아침 8시에 보내는 메일입니다. 집값·전세 통계는 매주 목요일에 새로 나와, 새 조사가 들어온 날은 전체 요약을, 그 밖의 날은 오늘 달라진 것과 뉴스, 일정을 짧게 보냅니다.</td></tr>
 </table></td></tr></table></body></html>"""
 OUTDIR.mkdir(parents=True, exist_ok=True)
 (OUTDIR / "email-summary.html").write_text(body, encoding="utf-8")
 (OUTDIR / "email-subject.txt").write_text(subject, encoding="utf-8")
-print("제목:", subject)
+print("제목:", subject, "| 전체" if FULL else "| 짧게")
 print("본문", len(body), "bytes")

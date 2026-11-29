@@ -170,17 +170,21 @@ jobs:
 
       - name: Mark today as mailed
         if: steps.mail.outcome == 'success' && inputs.force_email != true
-        run: echo "${{ steps.mailgate.outputs.today }}" > .last-digest
+        run: |
+          echo "${{ steps.mailgate.outputs.today }}" > .last-digest
+          # 이번 메일에 담은 조사 주와 월간 통계 달(다음 메일이 새로 들어온 것만 알리는 기준, 2026-11-29)
+          if [[ -f mail-state.next.json ]]; then cp mail-state.next.json .last-mail-state.json; fi
 
       - name: Commit history and mail marker
         continue-on-error: true
         run: |
-          if [[ -n "$(git status --porcelain data-history.json news-history.json .last-digest)" ]]; then
+          if [[ -n "$(git status --porcelain data-history.json news-history.json .last-digest .last-mail-state.json)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data-history.json
             [[ -f news-history.json ]] && git add news-history.json
             [[ -f .last-digest ]] && git add .last-digest
+            [[ -f .last-mail-state.json ]] && git add .last-mail-state.json
             git commit -m "chore: accumulate history $(TZ=Asia/Seoul date +%Y-%m-%d)"
             git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push
