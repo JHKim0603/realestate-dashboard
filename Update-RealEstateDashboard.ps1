@@ -273,10 +273,14 @@ Write-Host "  R-ONE 누적 호출 $script:roneCalls 번"
 Write-Host "ECOS..."
 $ecosKey = if ($env:ECOS_API_KEY) { $env:ECOS_API_KEY } else { "sample" }
 $ecosFailed = @()
+# 두 항목이 잇달아 실패하면 ECOS 가 응답하지 않는 것으로 보고 나머지 항목은 묻지 않는다(공통 규칙 5, 2026-11-29). 서버가 멈춘 날
+# 항목마다 30초씩 두 번 기다려 16분이 걸렸다. 묻지 않은 항목도 실패 목록에 넣어 화면 자료 상태 줄과 메일에 '저장해 둔 값'으로 적힌다.
+$ecosMiss = 0
 $eFrom = $nowKst.AddMonths(-[int]$config.ecosMonths).ToString("yyyyMM")
 $eTo = $nowKst.ToString("yyyyMM")
 foreach ($e in $config.ecos) {
     if (-not $hist.ecos.ContainsKey($e.key)) { $hist.ecos[$e.key] = @{} }
+    if ($ecosMiss -ge 2) { $ecosFailed += $e.key; continue }
     $store = $hist.ecos[$e.key]
     $items = (@($e.item1, $e.item2) | Where-Object { $_ }) -join "/"
     $annual = $e.cycle -eq "A"
@@ -301,13 +305,17 @@ foreach ($e in $config.ecos) {
             Start-Sleep -Milliseconds 200
         }
         if (-not $got) { throw "자료 없음" }
+        $ecosMiss = 0
     } catch {
         $ecosFailed += $e.key
+        $ecosMiss++
+        if ($ecosMiss -eq 2) { Write-Warning "ECOS 가 두 항목 잇달아 응답하지 않아 나머지 항목은 저장해 둔 값을 씁니다" }
         Write-Warning "ECOS $($e.key) 실패: $($_.Exception.Message)"
     }
 }
 # 기준금리 변경일: 최근 70일 일별 값에서 바뀐 날을 찾아 ecos.baseRateChg(날짜 -> 바뀐 뒤 값)에 쌓는다. 월간 값으로는 결정일을 몰라
 # '정책·금리 발표 뒤 반응'의 앞뒤 주를 가를 수 없다. 2012~2026-08 변경일은 config.rateChanges 에 있다(고도화 3단계, 2026-11-29).
+if ($ecosMiss -ge 2) { Write-Warning "ECOS 가 응답하지 않아 기준금리 일별 값은 건너뜁니다" } else {
 try {
     $days = [System.Collections.Generic.List[object]]::new()
     $dFrom = $nowKst.AddDays(-70).ToString("yyyyMMdd"); $dTo = $nowKst.ToString("yyyyMMdd")
@@ -327,6 +335,7 @@ try {
     }
     Write-Host "  기준금리 일별 $($days.Count)일"
 } catch { Write-Warning "ECOS 기준금리 일별 실패: $($_.Exception.Message)" }
+}
 $status["ecos"] = [ordered]@{ ok = ($ecosFailed.Count -eq 0); note = if ($ecosFailed.Count) { "$($ecosFailed -join ', ') 은 저장해 둔 값입니다" } else { "" } }
 
 Write-History $hist
