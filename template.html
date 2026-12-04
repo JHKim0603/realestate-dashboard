@@ -624,6 +624,7 @@
   /* 화면 밖 구역은 볼 때 배치한다(2026-12-04). 그림마다 폭을 읽느라 페이지 전체 배치를 30~40번 다시 계산해 휴대폰에서 몇 초씩 굳었다.
      contain-intrinsic-size 의 auto 는 한 번 그린 뒤의 실제 높이를 기억해 바로가기와 스크롤이 덜 튄다. */
   section:not(#now) { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+  .sc-when { font-size: 12px; font-weight: 500; color: var(--ink-3); }
   .pfold > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent); margin: 8px 0 4px; }
   .status { font-size: 12.5px; color: var(--ink-3); }
   .status b.bad { color: var(--rise); }
@@ -641,7 +642,7 @@
   </header>
   <nav class="jump" aria-label="바로 가기">
     <a href="#now">지금 집값</a><a href="#cycle">국면과 흐름</a><a href="#past">과거와 비교</a><a href="#score">지수 현황판</a><a href="#issues">요즘 이슈</a><a href="#korea">전국 지도</a><a href="#maps">서울·부산 지도</a><a href="#trend">구별 흐름</a>
-    <a href="#phase">거래와 심리</a><a href="#extra" data-x="supply">공급·미분양</a><a href="#extra" data-x="buyers">누가 사나·월세</a><a href="#extra" data-x="money">금리·자금</a><a href="#more">용어 풀이</a>
+    <a href="#phase">거래와 시장 온도</a><a href="#extra" data-x="supply">공급·미분양</a><a href="#extra" data-x="buyers">누가 사나·월세</a><a href="#extra" data-x="money">금리·자금</a><a href="#more">용어 풀이</a>
   </nav>
 
   <section id="now">
@@ -747,17 +748,15 @@
   </section>
 
   <section id="phase">
-    <div class="sec-h"><h2>거래와 심리</h2><p>월간 거래량과 집값, 매수심리·전세수급·전망 계기판, 시장 온도</p></div>
+    <div class="sec-h"><h2>거래와 시장 온도</h2><p>월간 거래량과 집값, 시장 온도 추이. 매수우위·전세수급·전망 CSI 값은 지수 현황판에 있습니다.</p></div>
     <div class="row-w">
       <div class="card"><div class="card-h"><div><h3>거래량과 집값</h3><div class="q">월간 통계로 본 지난 1년의 이동 경로</div></div><div class="tools"><span class="asof" id="qAsof"></span></div></div>
         <div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span></div>
         <div class="ch" id="quad"></div><div class="cap" id="quadCap"></div></div>
-      <div class="card"><div class="card-h"><div><h3>시장 온도계</h3><div class="q">100이 균형, 오른쪽(빨강)일수록 집값 상승 요인</div></div><div class="tools"><span class="asof" id="gAsof"></span></div></div>
-        <div class="gauges" id="gauges"></div><div class="cap" id="heatCap"></div></div>
-    </div>
-    <div class="card" style="margin-top:14px"><div class="card-h"><div><h3>시장 온도 추이</h3><div class="q">월별 시장 온도(0~100), 배경 띠는 매수자와 매도자 중 누구에게 유리한 시장인지</div></div><div class="tools"><span class="asof" id="tmAsof"></span></div></div>
+      <div class="card"><div class="card-h"><div><h3>시장 온도 추이</h3><div class="q">월별 시장 온도(0~100), 배경 띠는 매수자와 매도자 중 누구에게 유리한 시장인지</div></div><div class="tools"><span class="asof" id="tmAsof"></span></div></div>
       <div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span></div>
       <div class="ch" id="tempCh"></div><div class="cap" id="tempCap"></div></div>
+    </div>
   </section>
 
   <section id="extra">
@@ -1520,7 +1519,8 @@ function scoreCard() {
   const cities = ["seoul", "busan"], vals = a => a.map(p => p[1]), both = f => [f("seoul"), f("busan")];
   const S = c => W(`sale:${CITY[c].code}`), J = c => W(`jeonse:${CITY[c].code}`), B = c => W(`buy:${CITY[c].code}`), Rn = c => W(`rent:${CITY[c].code}`);
   const CS = c => E(c === "busan" ? "csi.metro" : "csi.seoul"), JR = c => M(`jeonseRatio:${c}`);
-  const wk = `한국부동산원 주간, 매주 목요일 14시(다음 ${nextThu()})`;
+  // 발표 요일과 다음 발표일은 표 머리에 한 번만 적는다(2026-12-04, 전에는 주간 지수 네 줄마다 같은 글).
+  const wk = "한국부동산원 주간";
   const rebase = a => a.length && a[0][1] ? a.map(([t, v]) => [t, (v / a[0][1] - 1) * 100]) : [];
   const sgnF = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(+v.toFixed(1)) + "%";
   const IDX = [
@@ -1685,7 +1685,7 @@ function scoreCard() {
     return `<details class="sc-d" data-k="${x.k}"${SC_OPEN.has(x.k) ? " open" : ""}><summary class="sc-row"><div class="sc-k"><b>${esc(x.n)}</b><span>${esc(x.src)}</span><span class="sc-h">읽는 법</span></div>${cells}</summary>` +
       `<div class="sc-x"><dl><div><dt>무엇인가</dt><dd>${esc(x.what)}</dd></div><div><dt>누가, 언제</dt><dd>${esc(x.who)}</dd></div><div><dt>어떻게 읽나</dt><dd>${esc(x.how)}</dd></div><div><dt>주의할 점</dt><dd>${esc(x.care)}</dd></div></dl><div style="min-width:0"><div class="sc-lg" id="scl-${x.k}"></div><div class="ch" id="scx-${x.k}"></div></div></div></details>`;
   }).join("");
-  $("scoreCard").innerHTML = `<div class="sc-row sc-head"><div class="sc-k"></div><div class="seoul">서울</div><div class="busan">부산</div></div>` + H;
+  $("scoreCard").innerHTML = `<div class="sc-row sc-head"><div class="sc-k"><span class="sc-when">주간 지수는 매주 목요일 14시에 나옵니다. 다음은 ${nextThu()}입니다.</span></div><div class="seoul">서울</div><div class="busan">부산</div></div>` + H;
   const drawX = k => { const x = IDX.find(o => o.k === k), el = $(`scx-${k}`); if (!x || !el) return; const o = x.chart();
     $(`scl-${k}`).innerHTML = o.series.map(s => `<span><i style="background:var(${s.color})${s.dash ? ";opacity:.6" : ""}"></i>${esc(s.name)}</span>`).join("") + (has(o.base) ? `<span>점선: ${o.base === 0 ? "0%" : o.base}</span>` : "");
     chart(el, { h: 220, hN: 190, padL: 46, ...o, ef: o.ef || o.tf }); };   // 선 끝 이름표는 값 형식(눈금 형식이면 4.98%가 5로 보였음)
@@ -1941,20 +1941,9 @@ function gauge(v, ago, word, wc) {
     `<div class="gw ${wc}">${esc(word)}</div><div class="ga">${has(ago) ? `1년 전 ${ago.toFixed(0)}` : ""}</div></div>`;
 }
 (function gauges() {
-  let h = `<span></span><span class="gh">매수심리<br>(매수우위지수)</span><span class="gh">전세 수급<br>(전세수급지수)</span><span class="gh">1년 뒤 집값 전망<br>(CSI)</span>`;
-  [["seoul", "csi.seoul"], ["busan", "csi.metro"]].forEach(([c, csi]) => {
-    const code = CITY[c].code, b = W(`buy:${code}`), r = W(`rent:${code}`), cs = E(csi);
-    const ago = (a, n) => a.length > n ? a[a.length - 1 - n][1] : null;
-    h += `<span class="gc ${c}">${CITY[c].nm}</span>`;
-    h += b.length ? gauge(last(b), ago(b, 52), last(b) >= 100 ? "매수 우위" : "매도 우위", last(b) >= 100 ? "up" : "down") : "<span></span>";
-    h += r.length ? gauge(last(r), ago(r, 52), last(r) >= 100 ? "전세 부족" : "전세 여유", last(r) >= 100 ? "up" : "down") : "<span></span>";
-    h += cs.length ? gauge(last(cs), ago(cs, 12), last(cs) > 100 ? "상승 전망 우세" : "하락 전망 우세", last(cs) > 100 ? "up" : "down") : "<span></span>";
-  });
-  $("gauges").innerHTML = h;
+  // '시장 온도계'(매수우위·전세수급·전망 CSI 계기판)는 지수 현황판과 같은 값이라 뺐다(2026-12-04, 같은 값이 화면 네 곳에 나왔음).
   const hp = c => HEAT[c].parts;
-  $("heatCap").innerHTML = `계기판의 100은 사려는 사람과 팔려는 사람이 비슷한 균형점입니다. 부산의 전망 CSI는 6대 광역시 값입니다.`;
   $("tempCap").innerHTML = `<b>시장 온도</b>(맨 위 카드의 숫자)는 매수심리, 전세수급, 집값 3개월, 거래량, 미분양을 0~100점으로 바꿔 평균한 값입니다(기준 고정, 미국 Zillow의 시장 열기 지수 방식). 지금 서울은 각각 ${hp("seoul").join(", ")}점이고, 부산은 ${hp("busan").join(", ")}점입니다. 40 미만은 매수자 우위, 55 이상은 매도자 우위, 70 이상은 강한 매도자 우위로 봅니다.`;
-  $("gAsof").textContent = wkAsof;
 })();
 
 // ---- 6. 구별 주간 히트맵 ----------------------------------------------------------------------
