@@ -336,6 +336,10 @@ try {
     Write-Host "  기준금리 일별 $($days.Count)일"
 } catch { Write-Warning "ECOS 기준금리 일별 실패: $($_.Exception.Message)" }
 }
+# config 에서 뺀 ECOS 항목은 쌓아 둔 값도 지운다(2026-12-04). 17차에 예금은행 지역별로 바꾼 옛 hloan 이 화면 자료에 남아 있었다.
+# 기준금리 변경일(baseRateChg)은 config.ecos 목록 밖에서 쌓는 값이라 남긴다.
+$ecosKeep = @(@($config.ecos | ForEach-Object { [string]$_.key }) + @("baseRateChg"))
+foreach ($k in @($hist.ecos.Keys)) { if ($ecosKeep -notcontains [string]$k) { $hist.ecos.Remove($k); Write-Host "  ECOS 옛 항목 $k 의 쌓인 값을 지웠습니다" } }
 $status["ecos"] = [ordered]@{ ok = ($ecosFailed.Count -eq 0); note = if ($ecosFailed.Count) { "$($ecosFailed -join ', ') 은 저장해 둔 값입니다" } else { "" } }
 
 Write-History $hist
