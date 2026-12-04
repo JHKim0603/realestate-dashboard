@@ -621,6 +621,10 @@
   .sch p { margin: 3px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
   .sch em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--ink-2); background: var(--raised); border-radius: 5px; padding: 1px 6px; margin-right: 6px; }
   .sch b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* 화면 밖 구역은 볼 때 배치한다(2026-12-04). 그림마다 폭을 읽느라 페이지 전체 배치를 30~40번 다시 계산해 휴대폰에서 몇 초씩 굳었다.
+     contain-intrinsic-size 의 auto 는 한 번 그린 뒤의 실제 높이를 기억해 바로가기와 스크롤이 덜 튄다. */
+  section:not(#now) { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+  .pfold > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent); margin: 8px 0 4px; }
   .status { font-size: 12.5px; color: var(--ink-3); }
   .status b.bad { color: var(--rise); }
   .foot { font-size: 12.5px; color: var(--ink-3); line-height: 1.65; margin-top: 18px; }
@@ -1423,6 +1427,8 @@ function clock(el) {
 clock(); VIS.push(() => clock());
 
 function pastSec() {
+  // 휴대폰에서는 신호별 표와 발표별 표를 접는다(이 구역이 휴대폰에서 3,100px 넘었음, 2026-12-04). 요약 문장은 접지 않는다.
+  const PW = innerWidth >= 700 ? " open" : "";
   const sg2 = v => { if (!has(v)) return "–"; const r = +v.toFixed(2); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); };
   const bar = (S, base) => `<div class="pa-bar${base ? " base" : ""}">` + [["u", S.u, "상승"], ["f", S.f, "보합"], ["d", S.d, "하락"]].filter(([, v]) => v > 0)
     .map(([k, v, w]) => `<span class="${k}" style="flex:${v} 1 0">${base || v < 12 ? "" : `${w} ${v}%`}</span>`).join("") + `</div>`;
@@ -1452,10 +1458,11 @@ function pastSec() {
       <div class="pt-w"><table class="pt sg"><thead><tr><th>신호</th><th>지금</th><th>앞서 켜짐</th><th>켜진 뒤 맞음</th></tr></thead><tbody>${rows}</tbody></table></div></div>`; };
   const tn = city => PAST[city] ? `${CITY[city].nm} 하락 전환 ${PAST[city].kind === "up2dn" ? PAST[city].nT : PAST[city].nT2}번·상승 전환 ${PAST[city].kind === "dn2up" ? PAST[city].nT : PAST[city].nT2}번` : "";
   $("pastSig").innerHTML = `<div class="card-h"><div><h3>전환 신호 점검</h3><div class="q">지금 방향이 바뀔 때 먼저 나타난다고 알려진 신호가 과거에 실제로 맞았는지</div></div></div>
+    <details class="pfold"${PW}><summary>신호마다 지금 상태와 과거 성적</summary>
     <div class="row2">${sigCol("seoul")}${sigCol("busan")}</div>
     <p class="note">전환은 4주 평균 주간 변동률의 상승·하락이 8주 넘게 이어지다 반대로 바뀐 때입니다(${["seoul", "busan"].map(tn).filter(Boolean).join(", ")}).
       '앞서 켜짐'은 전환 전 26주 안에 신호가 켜진 적이 있는 경우, '켜진 뒤 맞음'은 신호가 새로 켜진 뒤 26주 안에 전환이 온 경우입니다(아직 26주가 안 지난 신호는 뺌).
-      기준값(5, 100, ±0.01%)은 미리 정한 하나만 썼습니다. 지수 값은 4주 평균입니다.</p>`;
+      기준값(5, 100, ±0.01%)은 미리 정한 하나만 썼습니다. 지수 값은 4주 평균입니다.</p></details>`;
   // 정책·금리 발표 뒤
   const cell = r => !r ? "–" : `<span class="${cls(r.b)}">${sg2(r.b)}</span> → <span class="${cls(r.a4)}">${sg2(r.a4)}</span> → ${has(r.a12) ? `<span class="${cls(r.a12)}">${sg2(r.a12)}</span>` : "…"}`;
   const row = e => `<tr><td class="n">${e.date.slice(0, 4)}.${+e.date.slice(5, 7)}.${+e.date.slice(8, 10)}</td><td><span class="ev-k">${EVKN[e.kind]}</span>${esc(e.label)}</td><td class="n c" data-l="서울">${cell(e.at.seoul)}</td><td class="n c" data-l="부산">${cell(e.at.busan)}</td></tr>`;
@@ -1464,10 +1471,11 @@ function pastSec() {
   const sum = ["seoul", "busan"].map(c => { const s = evSentence(c); return s ? `<li><b>${CITY[c].nm}</b>: ${s}</li>` : ""; }).join("");
   $("pastEv").innerHTML = `<div class="card-h"><div><h3>정책·금리 발표 뒤</h3><div class="q">발표 전 4주 → 발표 뒤 1~4주 → 9~12주의 평균 주간 변동률(%)</div></div></div>
     ${sum ? `<ul class="pe-sum">${sum}</ul>` : ""}
+    <details class="pfold"${PW}><summary>발표마다 보기</summary>
     <div class="pt-w"><table class="pt ev">${head}<tbody>${recent.map(row).join("")}</tbody></table></div>
     ${older.length ? `<div class="foldy"><details><summary>지난 발표 모두 보기<span>${older.length}건</span></summary><div class="pt-w"><table class="pt ev">${head}<tbody>${older.map(row).join("")}</tbody></table></div></details></div>` : ""}
     <p class="note">±0.01%p 안의 차이는 비슷한 것으로 셌습니다. 같은 때에 다른 일(금리, 대출, 계절)도 함께 움직여, 발표 때문이라고 단정할 수는 없습니다.
-      기준금리 날짜는 한국은행 ECOS 의 적용일이고, 대책은 발표일입니다. 9~12주가 아직 안 지난 칸은 비어 있습니다.</p>`;
+      기준금리 날짜는 한국은행 ECOS 의 적용일이고, 대책은 발표일입니다. 9~12주가 아직 안 지난 칸은 비어 있습니다.</p></details>`;
 }
 pastSec();
 $("cyAsof").textContent = wkAsof;
