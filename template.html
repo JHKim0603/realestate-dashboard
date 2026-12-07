@@ -55,7 +55,6 @@
   b, strong { font-weight: 700; }
   a { color: inherit; }
   .up { color: var(--rise); } .down { color: var(--fall); } .flat { color: var(--flat); }
-  .num, .tnum { font-variant-numeric: tabular-nums; }
 
   /* 머리 */
   .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
@@ -315,10 +314,10 @@
   .geo .co .v.up { fill: var(--rise); } .geo .co .v.down { fill: var(--fall); } .geo .co .v.flat { fill: var(--ink-3); }
   .geo .lk { stroke: var(--ink-3); stroke-width: 1; pointer-events: none; }
   .geo .lk-dot { fill: var(--ink); pointer-events: none; }
-  .geo .riv-lb { font-size: 12px; font-style: italic; font-weight: 600; fill: color-mix(in srgb, var(--river) 40%, var(--ink-3)); letter-spacing: .1em; }
   .geo .isl { font-size: 12px; fill: var(--ink-3); }
   .kmap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: start; }
-  @media (max-width: 860px) { .kmap { grid-template-columns: 1fr; } }
+  /* 한 줄로 쌓을 때도 minmax(0, 1fr). 1fr 은 지도 그림 폭 아래로 줄지 않아, 창을 좁히면 지도가 넓은 폭 그대로 다시 그려졌다(2026-12-07). */
+  @media (max-width: 860px) { .kmap { grid-template-columns: minmax(0, 1fr); } }
   .k-head { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
   .k-head b { color: var(--ink); }
   .k-head .seoul { color: var(--c-seoul); font-weight: 800; } .k-head .busan { color: var(--c-busan); font-weight: 800; }
@@ -333,7 +332,7 @@
   .rk.seoul { background: color-mix(in srgb, var(--c-seoul) 10%, transparent); } .rk.seoul span { color: var(--c-seoul); font-weight: 800; }
   .rk.busan { background: color-mix(in srgb, var(--c-busan) 10%, transparent); } .rk.busan span { color: var(--c-busan); font-weight: 800; }
   .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
-  @media (max-width: 860px) { .maps { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .maps { grid-template-columns: minmax(0, 1fr); } }
   .map-t { font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; align-items: baseline; }
   .map-t.seoul { color: var(--c-seoul); } .map-t.busan { color: var(--c-busan); }
   .map-t span { font-size: 12px; font-weight: 600; color: var(--ink-3); }
@@ -392,21 +391,6 @@
   .quad .trail { fill: none; stroke-width: 2; stroke-linejoin: round; opacity: .75; }
   .quad .lab { font-size: 13px; font-weight: 800; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
   .quad .lab-s { font-size: 12px; fill: var(--ink-3); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
-  .gauges { display: grid; grid-template-columns: 40px repeat(3, minmax(0, 1fr)); gap: 4px 6px; align-items: center; }
-  .gauges .gh { font-size: 12px; font-weight: 700; color: var(--ink-3); text-align: center; line-height: 1.3; }
-  .gauges .gc { font-size: 13px; font-weight: 800; }
-  .gauges .gc.seoul { color: var(--c-seoul); } .gauges .gc.busan { color: var(--c-busan); }
-  .gauge { min-width: 0; text-align: center; }
-  .gauge svg { width: 100%; max-width: 180px; display: block; margin: 0 auto; }
-  .gauge .arc-l { stroke: var(--fall-2); } .gauge .arc-r { stroke: var(--rise-2); }
-  .gauge .needle { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
-  .gauge .hub { fill: var(--ink); }
-  .gauge .ghost { stroke: var(--ink-3); stroke-width: 2; stroke-dasharray: 2 2; }
-  .gauge .gv { font-size: 28px; font-weight: 800; fill: var(--ink); font-variant-numeric: tabular-nums; }
-  .gauge .gt-tick { stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; }
-  .gauge .ga { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .gauge .gw { font-size: 12px; font-weight: 750; margin-top: -2px; }
-  .gauge .gw.up { color: var(--rise); } .gauge .gw.down { color: var(--fall); }
 
   /* 6. 주간 히트맵 */
   .hmx { display: flex; flex-direction: column; gap: 2px; }
@@ -420,14 +404,8 @@
   .hmx .hg { font-size: 12px; font-weight: 800; color: var(--ink-3); margin-top: 6px; }
 
   /* 7. 이슈·뉴스 */
-  .iss, .news { list-style: none; margin: 0; padding: 0; }
-  .iss li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--grid); font-size: 14px; line-height: 1.55; }
-  .iss li:first-child, .news li:first-child { border-top: 0; padding-top: 2px; }
-  .iss .why { display: block; font-size: 12.5px; color: var(--ink-3); }
-  .tag { font-size: 12px; font-weight: 800; border-radius: 6px; padding: 2px 0; text-align: center; height: fit-content; margin-top: 1px; }
-  .tag.s { color: var(--c-seoul); background: color-mix(in srgb, var(--c-seoul) 13%, transparent); }
-  .tag.b { color: var(--c-busan); background: color-mix(in srgb, var(--c-busan) 13%, transparent); }
-  .tag.c { color: var(--ink-2); background: var(--raised); }
+  .news { list-style: none; margin: 0; padding: 0; }
+  .news li:first-child { border-top: 0; padding-top: 2px; }
   .news li { padding: 8px 0; border-top: 1px solid var(--grid); font-size: 14px; line-height: 1.5; }
   .news a { color: var(--ink); text-decoration: none; }
   .news a:hover { color: var(--accent); text-decoration: underline; }
@@ -452,9 +430,6 @@
   .brief { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--cc, var(--ink-3)); border-radius: 16px; padding: 16px 20px; box-shadow: var(--shadow); min-width: 0; }
   .brief.common { margin-top: 14px; --cc: var(--ink-3); }
   .b-city { font-size: 13px; font-weight: 800; color: var(--cc); }
-  .b-verdict { font-size: 22px; font-weight: 850; letter-spacing: -0.03em; line-height: 1.25; margin: 2px 0 2px; text-wrap: balance; }
-  .b-verdict.up { color: var(--rise); } .b-verdict.down { color: var(--fall); }
-  .b-sub { font-size: 14px; font-weight: 700; color: var(--ink-2); }
   .brief ul { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
   .brief li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
   .brief li > span:first-child { font-size: 12px; font-weight: 800; color: var(--ink-2); background: var(--raised); border-radius: 6px; text-align: center; padding: 2px 0; height: fit-content; margin-top: 1px; }
@@ -495,29 +470,8 @@
   @media (max-width: 520px) { .tn { grid-template-columns: 50px 40px minmax(0, 1fr); } .tn .st { grid-column: 2 / -1; } }
 
   /* 요즘 이슈 */
-  .is-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 24px; align-items: start; }
-  @media (max-width: 960px) { .is-grid { grid-template-columns: minmax(0, 1fr); } }
-  .topics { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-  .tp { display: grid; grid-template-columns: 96px minmax(0, 1fr) 40px 64px; gap: 8px; align-items: center; font-size: 13px; }
-  .tp span { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tp .bar { height: 12px; background: var(--raised); border-radius: 4px; overflow: hidden; }
-  .tp .bar i { display: block; height: 100%; background: var(--accent); opacity: .8; border-radius: 4px; }
-  .tp b { text-align: right; font-variant-numeric: tabular-nums; }
-  .tp em { font-style: normal; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-3); }
-  .tp em.more { color: var(--warn); font-weight: 800; }
-  .tp-ex { font-size: 12.5px; color: var(--ink-2); margin: -2px 0 4px 104px; line-height: 1.5; }
-  .tp-ex a { color: var(--ink-2); text-decoration: none; } .tp-ex a:hover { text-decoration: underline; color: var(--accent); }
-  @media (max-width: 520px) { .tp { grid-template-columns: 84px minmax(0, 1fr) 36px 56px; } .tp-ex { margin-left: 0; } }
   .mood { margin-top: 12px; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
   .mood b.up { color: var(--rise); } .mood b.down { color: var(--fall); }
-  .ihm-wrap { overflow-x: auto; margin-top: 6px; }
-  .ihm { border-collapse: separate; border-spacing: 2px; font-size: 12px; width: 100%; min-width: 540px; }
-  .ihm th { font-weight: 600; color: var(--ink-3); white-space: nowrap; padding: 0 2px; font-size: 12px; }
-  .ihm th.r { text-align: left; color: var(--ink); font-weight: 700; padding-right: 6px; font-size: 12px; }
-  .ihm td { text-align: center; border-radius: 3px; height: 22px; font-variant-numeric: tabular-nums; color: var(--ink); }
-  .ihm td.cur { outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; }
-  .ihm tr.n td { color: var(--ink-3); font-size: 12px; height: 16px; }
-  .ihm tr.md td { font-weight: 700; font-size: 12px; }
   .weeks { display: flex; flex-direction: column; gap: 10px; max-height: 560px; overflow-y: auto; }
   .wk { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; border-top: 1px solid var(--grid); padding-top: 8px; }
   .wk:first-child { border-top: 0; padding-top: 0; }
@@ -548,9 +502,8 @@
   .tline .ts { font-size: 12px; font-variant-numeric: tabular-nums; fill: var(--ink-2); }
   .tline .wl { font-size: 12px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
   .tline .bar-u { fill: var(--rise); opacity: .6; } .tline .bar-d { fill: var(--fall); opacity: .6; }
-  .tline .mu { fill: var(--rise); opacity: .75; } .tline .md { fill: var(--fall); opacity: .75; }
   .tline .ma { fill: none; stroke: var(--cc); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-  .tline .zero { stroke: var(--ink-3); stroke-width: 1; } .tline .sep { stroke: var(--grid); }
+  .tline .zero { stroke: var(--ink-3); stroke-width: 1; }
   .tline .hair { stroke: var(--ink-3); stroke-width: 1; }
   .tline .tip { max-width: 340px; white-space: normal; }
   .tline .tip a, .tline .tip div.h { display: block; font-size: 12px; color: var(--ink-2); margin-top: 3px; line-height: 1.45; }
@@ -563,12 +516,6 @@
   .tr2 em { font-style: normal; font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-3); }
   .tr2 em.more { color: var(--warn); font-weight: 800; }
   @media (max-width: 520px) { .tr2 { grid-template-columns: 84px minmax(0, 1fr) 36px 52px; } }
-  .exs { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
-  .ex b { font-size: 13px; }
-  .ex b .more { color: var(--warn); font-weight: 700; font-size: 12.5px; margin-left: 4px; }
-  .ex a { display: block; font-size: 13px; color: var(--ink-2); text-decoration: none; line-height: 1.5; margin-top: 2px; }
-  .ex a:hover { color: var(--accent); text-decoration: underline; }
-  .ex small { color: var(--ink-3); font-size: 12px; }
 
   .spd .mk { stroke: var(--warn); stroke-dasharray: 2 3; stroke-width: 1; } .spd .mk.pol { stroke: var(--ink-2); }
   .spd .mk-lb { font-size: 12px; fill: var(--warn); font-weight: 750; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; } .spd .mk-lb.pol { fill: var(--ink-2); }
@@ -640,6 +587,10 @@
   /* 화면 밖 구역은 볼 때 배치한다(2026-12-04). 그림마다 폭을 읽느라 페이지 전체 배치를 30~40번 다시 계산해 휴대폰에서 몇 초씩 굳었다.
      contain-intrinsic-size 의 auto 는 한 번 그린 뒤의 실제 높이를 기억해 바로가기와 스크롤이 덜 튄다. */
   section:not(#now) { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+  /* auto 는 첫 배치 때 아직 어느 구역이 화면 밖인지 몰라 모든 구역을 배치했다. 스크립트가 먼 구역에 .far 를 달아 처음에는 건너뛰고,
+     화면 위아래 한 화면 안에 오면 뗀다(2026-12-07, 19차). 휴대폰 시험(CPU 4배 느리게, 글꼴 뺌, 한 번 잰 값)에서 그림만 미룬 판의
+     배치 2.4초가 .far 를 더하자 1.0초가 됐다. */
+  section.far:not(#now) { content-visibility: hidden; }
   .sc-when { font-size: 12px; font-weight: 500; color: var(--ink-3); }
   .pfold > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent); margin: 8px 0 4px; }
   .status { font-size: 12.5px; color: var(--ink-3); }
@@ -928,11 +879,28 @@ const MORT = obj(E("mortgage"));
 const AFF = {}; Object.keys(CITY).forEach(c => { AFF[c] = M(`median:${c}`).filter(([m]) => has(MORT[m])).map(([m, v]) => [m, pay(v * 1000 * 0.5, MORT[m]) / 1e4]).slice(-37); });
 const atAgo = (a, k = 12) => { if (!a.length) return null; const t = mshift(a[a.length - 1][0], -k), p = a.find(q => q[0] === t); return p ? p[1] : null; };
 
+// ---- 화면 밖 그림은 다가갈 때 그린다(2026-12-07, 19차) ---------------------------------------------------------
+// 그림마다 칸 폭(clientWidth)을 재는데, 앞 그림이 바꾼 페이지를 그때마다 다시 배치해야 해서 휴대폰(CPU 4배 느리게 한 시험)에서
+// 첫 화면이 4.4초 걸렸다(그중 배치 계산 3.7초). 맨 위 결론(#now) 밖 구역의 그림은 그 구역이 화면 위아래 한 화면 안에 들어올 때 그린다.
+// 글과 표는 지금처럼 바로 쓰고, 폭을 재는 그림만 미룬다. 메일 그림(#mailshot-)과 IntersectionObserver 가 없는 브라우저는 바로 그린다.
+// 먼 구역은 처음에 .far(content-visibility: hidden)로 배치도 건너뛴다(CSS 설명 참고). 가까워지면 .far 를 떼고 맡겨 둔 그림을 그린다.
+const REACHED = new WeakSet(), WAIT = new Map();
+const NEAR = !/^#mailshot-/.test(location.hash) && "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; const s = e.target, q = WAIT.get(s); NEAR.unobserve(s); REACHED.add(s); WAIT.delete(s); s.classList.remove("far");
+  if (q) q.forEach((f, el) => { if (el.isConnected) f(); }); }), { rootMargin: "100% 0px" }) : null;
+if (NEAR) document.querySelectorAll("section:not(#now)").forEach(s => { s.classList.add("far"); WAIT.set(s, new Map()); NEAR.observe(s); });
+const secOf = el => el && el.isConnected ? el.closest("section") : null;
+const far = el => { const s = NEAR && secOf(el); return !!s && s.id !== "now" && !REACHED.has(s); };
+// 아직 먼 구역이면 그리기를 맡겨 두고 true 를 돌려준다. 같은 칸에 여러 번 맡기면(창 크기 바꿈 등) 마지막 것만 그린다.
+function later(el, fn) { if (!far(el)) return false; const s = secOf(el);
+  if (!WAIT.has(s)) { WAIT.set(s, new Map()); NEAR.observe(s); } WAIT.get(s).set(el, fn); return true; }
+
 // ---- 선·막대 그래프 엔진(실제 폭을 재서 그린다) -------------------------------------------------
 const CH = [], VIS = [];
 function chart(el, opt) { if (typeof el === "string") el = $(el); if (!el) return null; const c = { el, opt }; CH.push(c); draw(c); return c; }
 function niceStep(raw, n) { const pw = Math.pow(10, Math.floor(Math.log10(raw / n))), x = raw / n / pw; return (x <= 1 ? 1 : x <= 2 ? 2 : x <= 2.5 ? 2.5 : x <= 5 ? 5 : 10) * pw; }
 function draw(c) {
+  if (later(c.el, () => draw(c))) return;
   const { el, opt } = c, S = opt.series.filter(s => s.pts && s.pts.length);
   el.innerHTML = ""; if (!S.length) { el.innerHTML = `<div class="note">자료가 아직 없습니다.</div>`; return; }
   const Wd = Math.max(240, Math.round(el.clientWidth || 600)), narrow = Wd < 480;
@@ -1141,7 +1109,6 @@ const jo = (w, a, b) => { const s = String(w), c = s.charCodeAt(s.length - 1) - 
 const joRo = w => { const s = String(w), c = s.charCodeAt(s.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 && c % 28 !== 8 ? "으로" : "로"; };
 const m4At = (code, back = 0) => { const m = speedOf(code).m4; return m[m.length - 1 - back]; };
 const listNm = (a, n = 4) => a.length > n ? `${a.slice(0, n).join("·")} 외 ${a.length - n}곳` : a.join("·");
-const grpNm = g => { const d = g.d.map(([n]) => short(n)); return `${g.name}(${d.length <= 4 ? d.join("·") : `${d.slice(0, 2).join("·")} 등`})`; };
 // 결론 문장의 권역 괄호에는 그 방향(4주 평균 기준 상승 1, 하락 −1)으로 움직이는 구만 적는다(2026-11-28). '동남권(서초·강남·송파·강동)은
 // 하락하고 있습니다'에서 강동은 보합(3개월 +1.0%)이라 같은 카드의 '강동이 보합으로 바뀌었습니다'와 어긋났다. 맞는 구가 없으면 전체를 적는다.
 const grpNmDir = (g, dir) => { const m = g.d.filter(([, c]) => stOf(m4At(c)) === dir), d = (m.length ? m : g.d).map(([n]) => short(n));
@@ -1484,7 +1451,7 @@ function clockTrail(code) { const sp = speedOf(code), n = sp.m4.length, out = []
   for (let k = 6; k >= 0; k--) { const i = n - 1 - k * 4, p = clockAt(code, i); if (p) out.push({ ...p, d: sp.dates[i] }); } return out; }
 const CLK = { seoul: clockTrail(CITY.seoul.code), busan: clockTrail(CITY.busan.code) };
 function clock(el) {
-  el = el || $("clock"); if (!el) return;
+  el = el || $("clock"); if (!el) return; if (later(el, () => clock(el))) return;
   const S = Math.max(280, Math.min(440, Math.round(el.clientWidth || 420))), M = 34, R = S / 2 - M, cx = S / 2, cy = S / 2;
   const all = [...CLK.seoul, ...CLK.busan], rmax = Math.max(0.04, ...all.map(p => Math.hypot(p.x, p.y))) * 1.1;
   const P = p => { const r = Math.hypot(p.x, p.y); if (!r) return [cx, cy]; const k = Math.sqrt(Math.min(1, r / rmax)) * R / r; return [cx + p.x * k, cy - p.y * k]; };
@@ -1522,10 +1489,11 @@ clock(); VIS.push(() => clock());
 
 function pastSec() {
   // 휴대폰에서는 신호별 표와 발표별 표를 접는다(이 구역이 휴대폰에서 3,100px 넘었음, 2026-12-04). 요약 문장은 접지 않는다.
-  const PW = innerWidth >= 700 ? " open" : "";
+  // 창 폭은 innerWidth 대신 matchMedia 로 본다. innerWidth 는 그때까지 쓴 페이지 전체를 다시 배치하게 해 휴대폰 첫 화면을 늦췄다(2026-12-07).
+  const PW = matchMedia("(min-width: 700px)").matches ? " open" : "", NB = matchMedia("(max-width: 519.9px)").matches;
   const sg2 = v => { if (!has(v)) return "–"; const r = +v.toFixed(2); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); };
   const bar = (S, base) => `<div class="pa-bar${base ? " base" : ""}">` + [["u", S.u, "상승"], ["f", S.f, "보합"], ["d", S.d, "하락"]].filter(([, v]) => v > 0)
-    .map(([k, v, w]) => `<span class="${k}" style="flex:${v} 1 0">${base || v < (innerWidth < 520 ? 16 : 12) ? "" : `${w} ${v}%`}</span>`).join("") + `</div>`;
+    .map(([k, v, w]) => `<span class="${k}" style="flex:${v} 1 0">${base || v < (NB ? 16 : 12) ? "" : `${w} ${v}%`}</span>`).join("") + `</div>`;
   $("pastAn").innerHTML = ["seoul", "busan"].map(city => {
     const P = PAST[city], c = CITY[city];
     if (!P) return `<div class="card"><div class="card-h"><h3>${c.nm}</h3></div><p class="note">2012년 이후 자료를 받는 중입니다. 다음 갱신 때 채워집니다.</p></div>`;
@@ -1800,7 +1768,7 @@ const scaleHtml = th => { const sw = c => `<i style="background:var(${c})"></i>`
 const pctZ = (v, dg) => has(v) && cls(v, dg) === "flat" ? "보합" : pct(v, dg);
 const udf = (vals, dg) => { const u = vals.filter(v => +v.toFixed(dg) > 0).length, d = vals.filter(v => +v.toFixed(dg) < 0).length; return { u, d, f: vals.length - u - d }; };
 function geoMap(el, m, o) {
-  if (!el || !m) return;
+  if (!el || !m) return; if (later(el, () => geoMap(el, m, o))) return;
   const Wd = Math.max(240, Math.round(el.clientWidth)), k = Wd / m.w, H = Math.round(m.h * k);
   const rows = m.areas.map(a => ({ a, v: o.val(a), key: o.key(a), nm: o.name(a) }));
   let land = "", top = "", labs = "";
@@ -1998,7 +1966,7 @@ VIS.push(cityMaps);
 // ---- 5. 거래량과 집값(월간 사분면), 온도계 ----------------------------------------------------------------------
 const niceV = x => { for (const s of [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 8, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200]) if (x <= s) return s; return Math.ceil(x / 50) * 50; };
 function quad() {
-  const el = $("quad"); if (!el || !QUAD.seoul.length || !QUAD.busan.length) return;
+  const el = $("quad"); if (!el || !QUAD.seoul.length || !QUAD.busan.length) return; if (later(el, quad)) return;
   const Wd = Math.max(280, Math.round(el.clientWidth)), narrow = Wd < 540;
   const H = narrow ? 320 : 360, PL = 64, PR = 16, PT = 12, PB = 40;
   const all = [...QUAD.seoul, ...QUAD.busan];
@@ -2035,20 +2003,9 @@ quad(); VIS.push(quad);
 $("qAsof").textContent = mAsof(lastTrade);
 if (QUAD.seoul.length && QUAD.busan.length) { const qs = QUAD.seoul[QUAD.seoul.length - 1], qb = QUAD.busan[QUAD.busan.length - 1];
   $("quadCap").innerHTML = `점 하나가 한 달, 꼬리는 지난 1년, 큰 점이 최신(${qs[0]})입니다. 서울은 <b>${phase(qs[1], qs[2])}</b>(집값 ${pct(qs[1], 1)}, 거래 ${pct(qs[2], 0)}), 부산은 <b>${phase(qb[1], qb[2])}</b>(집값 ${pct(qb[1], 1)}, 거래 ${pct(qb[2], 0)}) 칸에 있습니다. 거래량과 같은 달로 맞추려고 집값은 월간 지수의 3개월 변동률을 써서 맨 위 카드(주간 지수)와 조금 다릅니다.`; }
-function gauge(v, ago, word, wc) {
-  const cx = 100, cy = 92, r = 76, f = a => a.toFixed(1);
-  const pt = (val, rr) => { const th = Math.PI * (1 - Math.max(0, Math.min(200, val)) / 200); return [cx + rr * Math.cos(th), cy - rr * Math.sin(th)]; };
-  const [lx, ly] = pt(0, r), [mx, my] = pt(100, r), [rx, ry] = pt(200, r), [nx, ny] = pt(v, r - 16);
-  const ghost = has(ago) ? (() => { const g1 = pt(ago, r - 9), g2 = pt(ago, r + 9); return `<line x1="${f(g1[0])}" y1="${f(g1[1])}" x2="${f(g2[0])}" y2="${f(g2[1])}" class="ghost"/>`; })() : "";
-  return `<div class="gauge"><svg viewBox="0 -8 200 136" role="img" aria-label="지금 ${v.toFixed(0)}${has(ago) ? `, 1년 전 ${ago.toFixed(0)}` : ""}">` +
-    `<path d="M${f(lx)},${f(ly)} A${r},${r} 0 0 1 ${f(mx)},${f(my)}" class="arc-l" fill="none" stroke-width="14"/><path d="M${f(mx)},${f(my)} A${r},${r} 0 0 1 ${f(rx)},${f(ry)}" class="arc-r" fill="none" stroke-width="14"/>` +
-    `${ghost}<line x1="${cx}" y1="${cy}" x2="${f(nx)}" y2="${f(ny)}" class="needle"/><circle cx="${cx}" cy="${cy}" r="5" class="hub"/>` +
-    // 100(균형) 자리는 눈금으로만 둔다. 휴대폰에서 계기판이 작아지면 '100' 글자가 7~10px 로 줄어 12px 기준을 넘지 못했다(2026-11-20).
-    `<line x1="${cx}" y1="${f(my - 11)}" x2="${cx}" y2="${f(my + 11)}" class="gt-tick"/><text x="${cx}" y="${cy + 30}" text-anchor="middle" class="gv">${v.toFixed(0)}</text></svg>` +
-    `<div class="gw ${wc}">${esc(word)}</div><div class="ga">${has(ago) ? `1년 전 ${ago.toFixed(0)}` : ""}</div></div>`;
-}
-(function gauges() {
+(function tempCap() {
   // '시장 온도계'(매수우위·전세수급·전망 CSI 계기판)는 지수 현황판과 같은 값이라 뺐다(2026-12-04, 같은 값이 화면 네 곳에 나왔음).
+  // 그림 함수와 스타일은 2026-12-07(19차)에 지웠고 아래 설명 한 줄만 남았다.
   const hp = c => HEAT[c].parts;
   $("tempCap").innerHTML = `<b>시장 온도</b>(맨 위 카드의 숫자)는 매수심리, 전세수급, 집값 3개월, 거래량, 미분양을 0~100점으로 바꿔 평균한 값입니다(기준 고정, 미국 Zillow의 시장 열기 지수 방식). 지금 서울은 각각 ${hp("seoul").join(", ")}점이고, 부산은 ${hp("busan").join(", ")}점입니다. 40 미만은 매수자 우위, 55 이상은 매도자 우위, 70 이상은 강한 매도자 우위로 봅니다.`;
 })();
@@ -2058,6 +2015,7 @@ const HT = [0.02, 0.05, 0.15];
 let HC = "seoul";
 function heatmap() {
   const N = 26, el = $("hmx"), first = GROUPS[HC][0].d[0][1], dates = W(`sale:${first}`).slice(-N).map(p => p[0]);
+  if (later(el, heatmap)) return;
   if (dates.length < N) { el.innerHTML = `<div class="note">자료가 아직 없습니다.</div>`; return; }
   const cols = `minmax(46px, 70px) repeat(${N}, minmax(0, 1fr)) 50px`, gap = el.clientWidth < 640 ? 4 : 2; let lastL = -99;
   const labs = dates.map((d, i) => { const ch = i === 0 ? !dates.slice(1, gap + 1).some(x => x.slice(5, 7) !== d.slice(5, 7)) : d.slice(5, 7) !== dates[i - 1].slice(5, 7);
@@ -2169,6 +2127,7 @@ function tipOn(el, Wd, n, X, xl, xr, html) {
 }
 const geomOf = (el, n, H) => { const Wd = Math.max(260, Math.round(el.clientWidth || 540)), PL = 46, PR = 96; return { Wd, H, PL, PR, X: i => PL + (i + 0.5) / n * (Wd - PL - PR), slot: (Wd - PL - PR) / n }; };
 function drawSpeed(el, dates, wk, m4, rng) {
+  if (later(el, () => drawSpeed(el, dates, wk, m4, rng))) return;
   const n = wk.length, { Wd, H, PL, PR, X, slot } = geomOf(el, n, 170), PT = 28, PB = 20;
   const all = rng || wk.concat(m4.filter(has)); let lo = Math.min(0, ...all), hi = Math.max(0, ...all);   // rng: 두 도시 같은 눈금
   const step = niceStep((hi - lo) || 0.05, 4); lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; if (hi === lo) hi = lo + step;
@@ -2215,6 +2174,7 @@ function drawSpeed(el, dates, wk, m4, rng) {
   tipOn(el, Wd, n, X, PL, Wd - PR, i => `<div>${dates[i]} 조사</div><div>주간 변동률 <b>${pct(wk[i])}</b> · 4주 평균 <b>${pct(m4[i])}</b></div>`);
 }
 function drawBreadth(el, br, dates) {
+  if (later(el, () => drawBreadth(el, br, dates))) return;
   const n = dates.length, { Wd, H, PL, PR, X, slot } = geomOf(el, n, 62), PT = 2, PB = 2, bm = obj(br.map(r => [r.dt, r])), bw = Math.max(1.4, slot * 0.86), h = H - PT - PB;
   let g = `<text x="${PL - 6}" y="${PT + 10}" text-anchor="end" class="ax">상승</text><text x="${PL - 6}" y="${H - PB - 2}" text-anchor="end" class="ax">하락</text>`;
   dates.forEach((d, i) => { const r = bm[d]; if (!r) return; const x = (X(i) - bw / 2).toFixed(1), hu = r.u / r.n * h, hf = r.f / r.n * h, hd = r.d / r.n * h;
@@ -2316,7 +2276,7 @@ function issueBrief(g) {
 }
 // 집값 흐름과 그 주의 이슈: 위 = 주간 변동률(그 주 월요일 조사), 가운데 = 직전 4주 평균보다 가장 많이 늘어난 주제, 아래 = 제목 논조(상승 − 하락 단어 비율)
 function timeline(g, el) {
-  if (!el) return;
+  if (!el || later(el, () => timeline(g, el))) return;
   const st = IS[g]; if (!st) { el.innerHTML = `<div class="note">뉴스 자료가 아직 없습니다.</div>`; return; }
   const code = g === "nation" ? NAT : CITY[g].code, sp = speedOf(code), idx = obj(sp.dates.map((d, i) => [d, i]));
   el.style.setProperty("--cc", `var(${g === "nation" ? "--c-nat" : CITY[g].col})`);
@@ -2470,7 +2430,8 @@ function brief(city) {
   const cap = a => a.length > 5 ? `${a.slice(0, 5).join(", ")} 외 ${a.length - 5}곳` : a.join(", ");
   L.push(["전환", Object.keys(byTo).length ? [1, 0, -1].filter(k => byTo[k]).map(k => `<b>${STN[k]} 전환</b> ${esc(cap(byTo[k]))}`).join(" / ") : "최근 3개월 동안 흐름이 바뀐 곳은 없습니다."]);
   const b = W(`buy:${code}`), r = W(`rent:${code}`), ago = (a, k) => a.length > k ? a[a.length - 1 - k][1] : null, trch = SIG[city].trch;
-  L.push(["심리·거래", `매수우위지수는 <b>${num(last(b))}</b>(3개월 전 ${num(ago(b, 12))}), 전세수급지수는 ${num(last(r))}(3개월 전 ${num(ago(r, 12))})입니다.${has(trch) ? ` 거래량은 1년 전보다 ${Math.abs(trch).toFixed(0)}% ${trch >= 0 ? "늘었습니다" : "줄었습니다"}.` : ""} <span class="dim">두 지수는 100을 넘으면 사려는 사람(전세는 구하려는 사람)이 더 많다는 뜻입니다.</span>`]);
+  // 두 지수의 뜻은 첫 카드(서울)에만 적는다. 두 카드와 메일 두 도시 칸에 같은 문장이 되풀이됐다(2026-12-07, 19차).
+  L.push(["심리·거래", `매수우위지수는 <b>${num(last(b))}</b>(3개월 전 ${num(ago(b, 12))}), 전세수급지수는 ${num(last(r))}(3개월 전 ${num(ago(r, 12))})입니다.${has(trch) ? ` 거래량은 1년 전보다 ${Math.abs(trch).toFixed(0)}% ${trch >= 0 ? "늘었습니다" : "줄었습니다"}.` : ""}${city === "seoul" ? ' <span class="dim">두 지수는 100을 넘으면 사려는 사람(전세는 구하려는 사람)이 더 많다는 뜻입니다.</span>' : ""}`]);
   const il = issueBrief(city); if (il) L.push(["뉴스", esc(il)]);
   const run = up >= 2 ? `${up}주 연속 상승했습니다.` : dn >= 2 ? `${dn}주 연속 하락했습니다.` : `이번 주는 ${pct(chg(s, 1))}입니다.`;
   // 메일은 이 요약을 그대로 쓴다(큰 글자 = 국면, 제목의 숫자 = 4주 평균 주간 변동률).
@@ -2554,7 +2515,7 @@ function yearsOf(city) {
   return out.slice(-7);
 }
 function ybars(id) {
-  const el = $(id); if (!el) return;
+  const el = $(id); if (!el || later(el, () => ybars(id))) return;
   const city = el.dataset.c, arr = yearsOf(city); if (!arr.length) return;
   const full = arr.filter(a => !a[2]), av = full.reduce((s, a) => s + a[1], 0) / (full.length || 1), dem = DEMAND[city];
   const Wd = Math.max(220, Math.round(el.clientWidth)), H = 182, PL = 6, PR = 6, PT = 20, PB = 34, n = arr.length;
@@ -2710,7 +2671,7 @@ function setCore(on, save) {
   $("coreNote").hidden = !on;
   if (save) { try { localStorage.setItem(CORE_KEY, on ? "1" : "0"); } catch (e) { /* 기억하지 못해도 화면은 바뀐다 */ } }
   // 접혀 있는 동안 화면 폭이 바뀌었으면 그 그림은 폭을 못 재고 그려졌다. 펼칠 때 다시 그린다.
-  if (!on) { CH.forEach(c => { if (c.el.isConnected && c.el.clientWidth) draw(c); }); VIS.forEach(f => f()); }
+  if (!on) { CH.forEach(c => { if (c.el.isConnected && (far(c.el) || c.el.clientWidth)) draw(c); }); VIS.forEach(f => f()); }
 }
 if (!MS && $("coreBtn")) {
   let on = false; try { on = localStorage.getItem(CORE_KEY) === "1"; } catch (e) { /* 저장소를 못 쓰면 모두 보기 */ }
@@ -2726,9 +2687,11 @@ $("themeBtn").addEventListener("click", () => {
   const root = document.documentElement, cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   root.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
 });
+// 시작 폭은 스크립트 끝에서 읽는다. 여기서 한 번 배치해 두면 첫 그리기 때 다시 배치할 것이 없어 손해가 없다. 읽지 않고 두면 휴대폰이
+// 첫 화면에서 보내는 resize(viewport 적용 전 980px → 390px)를 폭 변화로 알고 그림을 모두 다시 그렸다(2026-12-07 시험).
 let rz = null, lastW = innerWidth;
 addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz);
-  rz = setTimeout(() => { CH.forEach(c => { if (c.el.isConnected && c.el.clientWidth) draw(c); }); VIS.forEach(f => f()); }, 120); });
+  rz = setTimeout(() => { CH.forEach(c => { if (c.el.isConnected && (far(c.el) || c.el.clientWidth)) draw(c); }); VIS.forEach(f => f()); }, 120); });
 })();
 </script>
 </body>

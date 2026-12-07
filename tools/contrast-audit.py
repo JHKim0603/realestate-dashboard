@@ -10,10 +10,11 @@ CH = next((p for p in (shutil.which('chrome'), shutil.which('google-chrome'), r'
 if not CH: sys.exit('크롬을 찾지 못했습니다')
 # 크롬 프로필을 결과 폴더 안에 둔다. 회사 PC에서는 임시 폴더(TEMP)에 프로필을 만들면 크롬이 화면을 그리지 못하고 멈춘 적이 있다(2026-11-20).
 prof = outdir / 'chrome-profile'
+# 창 높이 24000px: 접힌 곳을 모두 펼치면 넓은 화면도 16000px 을 넘어, 창 밖 글자의 바탕을 페이지 바탕으로 잘못 읽었다(2026-12-07).
 res = {}
 for th in ('light', 'dark'):
     dom = subprocess.run([CH, '--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--virtual-time-budget=10000', f'--user-data-dir={prof}',
-                          f'--window-size={sys.argv[3] if len(sys.argv) > 3 else 1280},16000', '--dump-dom', tgt.as_uri() + f'#audit-{th}'], capture_output=True, timeout=180).stdout.decode('utf-8', 'replace')
+                          f'--window-size={sys.argv[3] if len(sys.argv) > 3 else 1280},24000', '--dump-dom', tgt.as_uri() + f'#audit-{th}'], capture_output=True, timeout=180).stdout.decode('utf-8', 'replace')
     m = re.search(r'<pre id="auditOut" hidden="">(.*?)</pre>', dom, re.S)
     import html as H
     res[th] = json.loads(H.unescape(m.group(1))) if m else None

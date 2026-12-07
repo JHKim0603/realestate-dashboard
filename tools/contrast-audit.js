@@ -6,6 +6,9 @@
   document.querySelectorAll("details").forEach(d => { d.open = true; });
   // 스크롤 목록은 펼쳐서 잰다(가려진 줄이 엉뚱한 바탕과 비교되지 않게)
   const st = document.createElement("style"); st.textContent = ".turns,.weeks{max-height:none!important;overflow:visible!important}"; document.head.appendChild(st);
+  // 2026-12-07(19차)부터 화면 밖 구역(.far)은 화면 근처에 온 뒤에 그린다. 16000px 높이 창으로 열어도 첫 그림 다음 차례에 그리므로
+  // 모든 구역에서 .far 가 떨어질 때까지 기다렸다가 잰다(5초 넘게 남아 있으면 그대로 잰다).
+  const run = () => {
   const parse = s => {
     if (!s) return null; s = s.trim();
     let r = s.match(/^rgba?\(([^)]+)\)/);
@@ -78,4 +81,7 @@
   const out = document.createElement("pre"); out.id = "auditOut"; out.hidden = true;
   out.textContent = JSON.stringify({ theme: m[1], texts, marks });
   document.body.appendChild(out);
+  };
+  const wait = (n = 0) => { if (document.querySelector("section.far") && n < 100) setTimeout(() => wait(n + 1), 50); else run(); };
+  wait();
 })();
