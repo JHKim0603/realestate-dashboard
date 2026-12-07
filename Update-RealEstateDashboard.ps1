@@ -121,7 +121,9 @@ function Get-RoneRange([string]$table, [string]$cycle, $cls, [string]$from, [str
         $q = [ordered]@{ STATBL_ID = $table; DTACYCLE_CD = $cycle; CLS_ID = $cls; START_WRTTIME = $start; END_WRTTIME = $to }
         if ($itm) { $q.ITM_ID = $itm }
         if ($grp) { $q.GRP_ID = $grp }
-        $page = @(Invoke-Rone $q)
+        # Invoke-Rone 은 행 배열 하나를 통째로 돌려줘 @() 로는 '배열 하나가 든 배열'이 됐다. 그래서 쪽 수가 늘 1 이라 다음 쪽을 받지 못했고,
+        # 2026-12-07 최신 주 찾기를 @() 로 감싸자 날짜를 읽지 못해 실행이 멈췄다. 행을 하나씩 꺼내 담는다.
+        $page = @(foreach ($x in (Invoke-Rone $q)) { $x })
         if ($page.Count -eq 0) { break }
         foreach ($p in $page) { $rows.Add($p) }
         $last = [string]$page[-1].WRTTIME_IDTFR_ID
