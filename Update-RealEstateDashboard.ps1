@@ -251,7 +251,7 @@ foreach ($key in $got.Keys) {
 }
 foreach ($k in $weeklyFailed) { Write-Warning "R-ONE 주간 $k 일부 구간을 받지 못했습니다(저장해 둔 값을 씁니다)" }
 $status["rone.weekly"] = [ordered]@{ ok = ($weeklyFailed.Count -eq 0); note = if ($weeklyFailed.Count) { "$($weeklyFailed.Count)개 계열은 일부 주를 받지 못해 저장해 둔 값을 씁니다" } else { "" }; asOf = $latestDate.ToString("yyyy-MM-dd") }
-if ($roneDown) { $status["rone.weekly"].ok = $false; $status["rone.weekly"].note = "한국부동산원(R-ONE)이 응답하지 않아 저장해 둔 {0}/{1} 조사까지 보입니다" -f $latestDate.Month, $latestDate.Day }
+if ($roneDown) { $status["rone.weekly"].ok = $false; $status["rone.weekly"].note = "응답이 없어 저장해 둔 {0}/{1} 조사까지 보입니다" -f $latestDate.Month, $latestDate.Day }
 Write-Host "  주간 계열 $($weeklyJobs.Count)개, R-ONE 호출 누적 $script:roneCalls 번, 일부 실패 $($weeklyFailed.Count)"
 
 Write-Host "R-ONE 월간..."
@@ -281,7 +281,7 @@ foreach ($key in $got.Keys) {
     }
 }
 $status["rone.monthly"] = [ordered]@{ ok = ($monthlyFailed.Count -eq 0); note = if ($monthlyFailed.Count) { "$($monthlyFailed -join ', ') 은 저장해 둔 값입니다" } else { "" } }
-if ($roneDown) { $status["rone.monthly"] = [ordered]@{ ok = $false; note = "한국부동산원(R-ONE)이 응답하지 않아 저장해 둔 값입니다" } }
+if ($roneDown) { $status["rone.monthly"] = [ordered]@{ ok = $false; note = "응답이 없어 저장해 둔 값입니다" } }
 Write-Host "  R-ONE 누적 호출 $script:roneCalls 번"
 
 # ---- ECOS ------------------------------------------------------------------------------------
