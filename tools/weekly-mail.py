@@ -562,7 +562,7 @@ def brief_block():
         out += card(f'<div style="font-size:13px;font-weight:800;color:{CITY_COL[c]}">{esc(x["name"])} 아파트</div>'
                     f'<div style="font-size:22px;font-weight:800;color:{col};letter-spacing:-0.4px;margin-top:2px">{esc(x["word"])}</div>'
                     + (f'<div style="font-size:14.5px;font-weight:700;color:{INK};line-height:1.55;margin-top:4px">{con}</div>' if con else "")
-                    + f'<div style="font-size:13px;color:{INK3 if con else INK2};line-height:1.6;margin:2px 0 6px">{ev}</div>{bullets(mail_b(notes + [b for b in x["bullets"] if not (b[0] == "뉴스" and has_key(c))]))}{past_html(x)}', DIR_BAR.get(d))
+                    + f'<div style="font-size:13px;color:{INK3 if con else INK2};line-height:1.6;margin:2px 0 6px">{ev}</div>{flip_html(x)}{bullets(mail_b(notes + [b for b in x["bullets"] if not (b[0] == "뉴스" and has_key(c))]))}{past_html(x)}', DIR_BAR.get(d))
     if SUM.get("common"):
         # 가계대출 줄은 화면의 가계대출 흐름 카드가 만든 문장(SUMMARY.loan.mail, 2026-11-29 17차)
         ln = (SUM.get("loan") or {}).get("mail")
@@ -723,8 +723,19 @@ def brief_short():
         out += card(f'<div style="font-size:13px;font-weight:800;color:{CITY_COL[c]}">{esc(x["name"])} 아파트</div>'
                     f'<div style="font-size:20px;font-weight:800;color:{col};letter-spacing:-0.4px;margin-top:2px">{esc(x["word"])}</div>'
                     + (f'<div style="font-size:14px;font-weight:700;color:{INK};line-height:1.55;margin-top:4px">{x.get("con") or ""}</div>' if x.get("con") else "")
-                    + f'<div style="font-size:13px;color:{INK3};line-height:1.6;margin-top:2px">{x.get("ev") or ""}</div>{past_html(x, False)}', DIR_BAR.get(d))
+                    + f'<div style="font-size:13px;color:{INK3};line-height:1.6;margin:2px 0 6px">{x.get("ev") or ""}</div>{flip_html(x)}{past_html(x, False)}', DIR_BAR.get(d))
     return out
+
+
+def flip_html(x):
+    """다음 발표에서 국면이 바뀌는 조건(2026-12-06, 18차): 화면 카드의 근거 한 줄 아래 문장(SUMMARY.cities[c].flip)과 같다.
+    '가까움'(이번 주와 같은 폭이어도 바뀌거나 경계가 0.02%p 안)이면 앞에 굵게 적고 제목에도 넣는다."""
+    f = x.get("flip") or {}
+    if not f.get("text"):
+        return ""
+    tag = (f'<b style="color:{INK};background:#fbeed9;border:1px solid #e9c48f;border-radius:999px;padding:0 7px;margin-right:4px;white-space:nowrap">'
+           f'{esc(f.get("to", ""))} 가까움</b>') if f.get("near") else ""
+    return f'<div style="font-size:13px;color:{INK2};line-height:1.6;margin:0 0 6px">{tag}{f["text"]}</div>'
 
 
 def past_html(x, full=True):
@@ -733,6 +744,8 @@ def past_html(x, full=True):
     if not p.get("line"):
         return ""
     L = [f'<b style="color:{INK}">과거 비교</b> {esc(p["line"])}']
+    if full and p.get("chk"):
+        L.append(f'<b style="color:{INK}">이 비율은 맞았나</b> {esc(p["chk"])}')
     if full and p.get("sig"):
         L.append(f'<b style="color:{INK}">전환 신호</b> {esc(p["sig"])}')
     return f'<div style="font-size:13px;color:{INK2};line-height:1.65;border-top:1px dashed {GRID};margin-top:8px;padding-top:6px">{"<br>".join(L)}</div>'
@@ -742,18 +755,32 @@ NAME = CFG.get("title") or "부동산 시장 Dashboard"
 s, b = W(f"sale:{CITY['seoul']['code']}"), W(f"sale:{CITY['busan']['code']}")
 
 
+def near_of(x):
+    """국면이 바뀌기 직전이면 제목에 '보합 가까움'처럼 적는다(2026-12-06, 18차)."""
+    f = x.get("flip") or {}
+    return f"{f.get('to', '')} 가까움" if f.get("near") and f.get("to") else ""
+
+
 def head_of(c, ser):
     """제목의 도시 판정: 화면 요약의 국면과 4주 평균 주간 변동률. 요약을 못 읽은 날만 3개월 변동으로 대신한다."""
     x = (SUM.get("cities") or {}).get(c) or {}
     if x.get("word"):
-        return x["word"] + (f"(4주 평균 {x['pace']})" if x.get("pace") else "")
+        inner = [f"4주 평균 {x['pace']}"] if x.get("pace") else []
+        inner += [near_of(x)] if near_of(x) else []
+        return x["word"] + (f"({', '.join(inner)})" if inner else "")
     return f"{trend_word(chg(ser, 12))[0]}(이번 주 {pct(chg(ser, 1))})"
+
+
+def short_of(c, ser):
+    """짧은 메일 제목의 도시 판정: 국면만, 바뀌기 직전이면 괄호에 '가까움'."""
+    x = (SUM.get("cities") or {}).get(c) or {}
+    w = x.get("word") or trend_word(chg(ser, 12))[0]
+    return w + (f"({near_of(x)})" if near_of(x) else "")
 
 
 # 공통 규칙 7: 화면 제목, 메일 제목, 메일 머리, 보내는 사람에 같은 이름을 쓴다.
 subject = (f"{NAME} - {wk_lab}, 서울 {head_of('seoul', s)}, 부산 {head_of('busan', b)}" if FULL else
-           f"{NAME} - {today_lab} 뉴스·일정, 서울 {((SUM.get('cities') or {}).get('seoul') or {}).get('word') or trend_word(chg(s, 12))[0]}, "
-           f"부산 {((SUM.get('cities') or {}).get('busan') or {}).get('word') or trend_word(chg(b, 12))[0]}({wk_lab} 그대로)")
+           f"{NAME} - {today_lab} 뉴스·일정, 서울 {short_of('seoul', s)}, 부산 {short_of('busan', b)}({wk_lab} 그대로)")
 link = (f'<a href="{esc(URL)}" style="display:inline-block;margin-top:12px;background:#2b4a7a;color:#ffffff;font-size:13px;font-weight:700;'
         f'text-decoration:none;padding:9px 16px;border-radius:6px">대시보드 열기</a>') if URL else ""
 # 메일 앱의 어두운 모드가 색을 멋대로 뒤집지 않게 밝은 화면 전용이라고 알린다(애플 메일 등은 따름. Gmail 앱은 무시할 수 있음).

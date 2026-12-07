@@ -180,10 +180,23 @@ $hist = Read-History
 
 Write-Host "R-ONE 주간: 최신 주 찾기..."
 $wk = $config.rone.weekly
-$probe = Get-RoneRange $wk.sale.id "WK" 50001 (Get-WeekId $nowKst.AddDays(-28)) (Get-WeekId $nowKst.AddDays(7))
-if (-not $probe.Count) { throw "R-ONE 주간 매매가격지수(전국)를 받지 못했습니다" }
-$latestWeek = [string]$probe[-1].WRTTIME_IDTFR_ID
-$latestDate = [DateTime]::ParseExact([string]$probe[-1].WRTTIME_DESC, "yyyy-MM-dd", $null)
+# R-ONE 이 최신 주 찾기에도 답하지 않으면 예전에는 여기서 실행 전체가 멈췄다(11/20, 12/06 새벽 예약 실행. 다섯 번 물어도 답 없음).
+# 그러면 07:30 메일 실행이 이 자리에서 멈춘 날은 메일도 나가지 않는다. 공통 규칙 5(지난 값을 쓰고 실패를 적는다)대로
+# 저장해 둔 마지막 주로 화면과 메일을 만들고, R-ONE 의 주간·월간 요청은 이번 실행에서 건너뛴다(2026-12-06).
+$roneDown = $false
+try { $probe = @(Get-RoneRange $wk.sale.id "WK" 50001 (Get-WeekId $nowKst.AddDays(-28)) (Get-WeekId $nowKst.AddDays(7))) }
+catch { $probe = @(); Write-Warning "R-ONE 최신 주 찾기 실패: $($_.Exception.Message)" }
+if ($probe.Count) {
+    $latestWeek = [string]$probe[-1].WRTTIME_IDTFR_ID
+    $latestDate = [DateTime]::ParseExact([string]$probe[-1].WRTTIME_DESC, "yyyy-MM-dd", $null)
+} else {
+    $haveNat = @(if ($hist.weekly -and $hist.weekly["sale:50001"]) { $hist.weekly["sale:50001"].Keys | Where-Object { $hist.weekDates[$_] } | Sort-Object })
+    if (-not $haveNat.Count) { throw "R-ONE 주간 매매가격지수(전국)를 받지 못했고 저장해 둔 값도 없습니다" }
+    $roneDown = $true
+    $latestWeek = [string]$haveNat[-1]
+    $latestDate = [DateTime]::ParseExact([string]$hist.weekDates[$latestWeek], "yyyy-MM-dd", $null)
+    Write-Warning "R-ONE 이 응답하지 않아 저장해 둔 $($latestDate.ToString('yyyy-MM-dd')) 조사까지 씁니다"
+}
 Write-Host "  최신 주 $latestWeek ($($latestDate.ToString('yyyy-MM-dd')) 기준)"
 
 # 받을 주간 계열: (표, 지역 코드, 기간 길이)
@@ -227,7 +240,7 @@ foreach ($j in $weeklyJobs) {
     if (-not $ids.Count) { continue }
     foreach ($q in (New-RoneRequests $key $wk.($j.t).id "WK" $j.cls $null (Split-Periods $ids 4 $latestWeek))) { $reqs.Add($q) }
 }
-$got = Get-RoneSeriesRows $reqs.ToArray()
+$got = if ($roneDown) { @{} } else { Get-RoneSeriesRows $reqs.ToArray() }
 $weeklyFailed = @($got.Keys | Where-Object { $got[$_].failed })
 foreach ($key in $got.Keys) {
     foreach ($row in $got[$key].rows) {
@@ -238,6 +251,7 @@ foreach ($key in $got.Keys) {
 }
 foreach ($k in $weeklyFailed) { Write-Warning "R-ONE 주간 $k 일부 구간을 받지 못했습니다(저장해 둔 값을 씁니다)" }
 $status["rone.weekly"] = [ordered]@{ ok = ($weeklyFailed.Count -eq 0); note = if ($weeklyFailed.Count) { "$($weeklyFailed.Count)개 계열은 일부 주를 받지 못해 저장해 둔 값을 씁니다" } else { "" }; asOf = $latestDate.ToString("yyyy-MM-dd") }
+if ($roneDown) { $status["rone.weekly"].ok = $false; $status["rone.weekly"].note = "한국부동산원(R-ONE)이 응답하지 않아 저장해 둔 {0}/{1} 조사까지 보입니다" -f $latestDate.Month, $latestDate.Day }
 Write-Host "  주간 계열 $($weeklyJobs.Count)개, R-ONE 호출 누적 $script:roneCalls 번, 일부 실패 $($weeklyFailed.Count)"
 
 Write-Host "R-ONE 월간..."
@@ -258,7 +272,7 @@ foreach ($m in $config.rone.monthly) {
         foreach ($q in (New-RoneRequests $key $m.id "MM" $p.Value $m.itm (Split-Periods $ids.ToArray() 5 $monthTo) $grp)) { $reqs.Add($q) }
     }
 }
-$got = Get-RoneSeriesRows $reqs.ToArray()
+$got = if ($roneDown) { @{} } else { Get-RoneSeriesRows $reqs.ToArray() }
 $monthlyFailed = @($got.Keys | Where-Object { $got[$_].failed })
 foreach ($key in $got.Keys) {
     foreach ($row in $got[$key].rows) {
@@ -267,6 +281,7 @@ foreach ($key in $got.Keys) {
     }
 }
 $status["rone.monthly"] = [ordered]@{ ok = ($monthlyFailed.Count -eq 0); note = if ($monthlyFailed.Count) { "$($monthlyFailed -join ', ') 은 저장해 둔 값입니다" } else { "" } }
+if ($roneDown) { $status["rone.monthly"] = [ordered]@{ ok = $false; note = "한국부동산원(R-ONE)이 응답하지 않아 저장해 둔 값입니다" } }
 Write-Host "  R-ONE 누적 호출 $script:roneCalls 번"
 
 # ---- ECOS ------------------------------------------------------------------------------------

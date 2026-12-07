@@ -116,6 +116,20 @@
   .h-con { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 6px; line-height: 1.5; text-wrap: pretty; }
   .h-sub { font-size: 13px; color: var(--ink-3); margin-top: 3px; line-height: 1.5; font-variant-numeric: tabular-nums; }
   .h-sub b { color: var(--ink-2); }
+  /* 다음 발표에서 국면이 바뀌는 조건(2026-12-06, 18차). '가까움' 표시는 신호 점검의 '켜짐'과 같은 모양 */
+  .h-flip { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.55; text-wrap: pretty; }
+  .h-flip b { color: var(--ink); }
+  .near-chip { display: inline-block; font-size: 12px; font-weight: 750; line-height: 1.5; border-radius: 999px; padding: 0 7px; margin-right: 6px; color: var(--ink); background: color-mix(in srgb, var(--warn) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border)); white-space: nowrap; }
+  .hero { scroll-margin-top: 12px; }
+  /* 휴대폰 맨 위 두 도시 결론 줄(18차). 넓은 화면은 두 카드가 나란히 보여 숨긴다. 내 분양권 도시를 먼저 둔다 */
+  .today-ph { display: none; }
+  .tp-row { display: flex; align-items: baseline; gap: 2px 8px; flex-wrap: wrap; text-decoration: none; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--cc); border-radius: 10px; padding: 8px 12px; font-size: 13px; word-break: keep-all; }
+  .tp-c { font-weight: 800; color: var(--cc); }
+  .tp-w { font-size: 16px; font-weight: 850; letter-spacing: -0.02em; color: var(--ink); }
+  .tp-w.up { color: var(--rise); } .tp-w.down { color: var(--fall); }
+  .tp-n { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .tp-row .near-chip { margin: 0; }
+  @media (max-width: 900px) { .today-ph { display: grid; gap: 6px; margin: 0 2px 12px; } .heroes.bf #hero-busan { order: -1; } }
   .h-chart { position: relative; min-height: 140px; }
   .h-chart svg { display: block; width: 100%; overflow: visible; }
   .h-chart .h-line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
@@ -155,6 +169,8 @@
   .pa-l { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
   .pa-l b { color: var(--ink); }
   .pa-h { font-size: 12.5px; font-weight: 750; color: var(--ink-3); border-top: 1px solid var(--grid); padding-top: 10px; }
+  .pa-chk { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+  .pa-chk b { color: var(--ink); }
   .pa-ep { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 13px; }
   .pa-ep li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .pa-ep li span:first-child { color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -174,17 +190,17 @@
     .pt.sg td, .pt.ev td { border: 0; padding: 0; }
     .pt.sg tr { grid-template-columns: minmax(0, 1fr) auto auto; }
     .pt.sg td:first-child { grid-column: 1 / -1; color: var(--ink); font-weight: 650; }
-    .pt.sg td.n::before, .pt.ev td.c::before { content: attr(data-l); color: var(--ink-3); font-size: 11.5px; font-weight: 700; }
+    .pt.sg td.n::before, .pt.ev td.c::before { content: attr(data-l); color: var(--ink-3); font-size: 12px; font-weight: 700; }
     .pt.sg td.n::before { display: block; }
     .pt.ev tr { grid-template-columns: auto minmax(0, 1fr); }
     .pt.ev td.c { grid-column: 1 / -1; }
     .pt.ev td.c::before { margin-right: 8px; }
   }
-  .on-chip { display: inline-block; font-size: 11.5px; font-weight: 750; border-radius: 999px; padding: 0 7px; border: 1px solid var(--border); color: var(--ink-3); margin-right: 4px; }
+  .on-chip { display: inline-block; font-size: 12px; font-weight: 750; border-radius: 999px; padding: 0 7px; border: 1px solid var(--border); color: var(--ink-3); margin-right: 4px; }
   .on-chip.on { color: var(--ink); background: color-mix(in srgb, var(--warn) 16%, var(--surface)); border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
   .ps-h { font-size: 13px; font-weight: 800; color: var(--cc); }
   .ps-sum { margin: 4px 0 6px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
-  .ev-k { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; margin-right: 5px; white-space: nowrap; }
+  .ev-k { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; margin-right: 5px; white-space: nowrap; }
   .pe-sum { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
   .pe-sum b { color: var(--ink); }
   /* 지난주와 비교, 눈여겨볼 점(2026-11-28) */
@@ -629,6 +645,18 @@
   .status { font-size: 12.5px; color: var(--ink-3); }
   .status b.bad { color: var(--rise); }
   .foot { font-size: 12.5px; color: var(--ink-3); line-height: 1.65; margin-top: 18px; }
+  /* 핵심만 보기(2026-12-06, 18차, 주식 대시보드의 '지수 위주 보기'와 같은 생각). 결론 카드, 국면과 흐름, 과거와 비교, 핵심 이슈,
+     다가오는 일정, 자료 상태만 남기고 나머지 구역은 접는다. 고른 값은 이 브라우저에만 기억한다(re-core-v1) */
+  .icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .core-note { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); background: var(--surface); border: 1px dashed var(--ink-3); border-radius: 10px; padding: 7px 12px; margin: -6px 2px 14px; }
+  .core-note[hidden] { display: none; }   /* display: flex 가 hidden 속성을 덮지 않게 */
+  .core-note button { font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+  body.core #score, body.core #korea, body.core #maps, body.core #trend, body.core #phase, body.core #extra,
+  body.core #pastSig, body.core #pastEv, body.core #cycle .foldy, body.core #issues .is-flow, body.core #issues .hm-fold, body.core #issues .ln-card,
+  body.core #more .foldy, body.core .h-sig .sig, body.core .h-sig .sg-l,
+  body.core .jump a[href="#score"], body.core .jump a[href="#korea"], body.core .jump a[href="#maps"], body.core .jump a[href="#trend"],
+  body.core .jump a[href="#phase"], body.core .jump a[href="#extra"], body.core .jump a[href="#more"] { display: none; }
+  body.core #issues .row2 { grid-template-columns: minmax(0, 1fr); }
 </style>
 </head>
 <body>
@@ -638,17 +666,19 @@
       <div class="eyebrow">서울·부산 아파트 시장</div>
       <h1>부동산 시장 Dashboard</h1>
     </div>
-    <div class="top-r"><span class="pill"><span class="dot"></span><span id="asof"></span></span><button type="button" class="icon-btn" id="themeBtn" aria-label="밝은 화면과 어두운 화면 바꾸기">◐ 화면 모드</button></div>
+    <div class="top-r"><span class="pill"><span class="dot"></span><span id="asof"></span></span><button type="button" class="icon-btn" id="coreBtn" aria-pressed="false" title="결론과 근거만 남기고 지수 현황판, 지도 같은 세부 구역을 접습니다(이 브라우저에 기억)">핵심만 보기</button><button type="button" class="icon-btn" id="themeBtn" aria-label="밝은 화면과 어두운 화면 바꾸기">◐ 화면 모드</button></div>
   </header>
   <nav class="jump" aria-label="바로 가기">
     <a href="#now">지금 집값</a><a href="#cycle">국면과 흐름</a><a href="#past">과거와 비교</a><a href="#score">지수 현황판</a><a href="#issues">요즘 이슈</a><a href="#korea">전국 지도</a><a href="#maps">서울·부산 지도</a><a href="#trend">구별 흐름</a>
     <a href="#phase">거래와 시장 온도</a><a href="#extra" data-x="supply">공급·미분양</a><a href="#extra" data-x="buyers">누가 사나·월세</a><a href="#extra" data-x="money">금리·자금</a><a href="#more">용어 풀이</a>
   </nav>
+  <div class="core-note" id="coreNote" hidden><span>핵심만 보는 중입니다. 지수 현황판, 지도, 구별 흐름, 거래와 시장 온도, 더 볼 자료, 신호별 표는 접었습니다.</span><button type="button" id="coreOff">모두 보기</button></div>
 
   <section id="now">
+    <nav class="today-ph" id="todayPh" aria-label="두 도시 결론"></nav>
     <div class="now-bar"><button type="button" class="mh-add" id="mhAdd" title="구와 계약·입주 시기를 넣으면 그 구 기준으로 정리합니다(이 브라우저에만 저장)">＋ 내 분양권 넣기</button><div class="nb-r"><span>그래프 눈금</span><div class="seg sc-seg" role="group" aria-label="그래프 눈금"><button type="button" data-s="same" class="on">두 도시 같게</button><button type="button" data-s="own">도시별로</button></div></div></div>
     <article class="brief myhome" id="myhome" hidden></article>
-    <div class="heroes"><article class="hero" id="hero-seoul"></article><article class="hero" id="hero-busan"></article></div>
+    <div class="heroes" id="heroes"><article class="hero" id="hero-seoul"></article><article class="hero" id="hero-busan"></article></div>
     <div class="fresh" id="fresh"></div>
   </section>
 
@@ -686,9 +716,9 @@
       <div class="card-h"><div class="k-head" id="isHead"></div>
         <div class="tools"><span class="asof" id="isAsof"></span><div class="seg" role="group" aria-label="뉴스 묶음" id="isSeg"><button type="button" data-g="seoul" class="on">서울</button><button type="button" data-g="busan">부산</button><button type="button" data-g="nation">전국·정책</button></div></div></div>
       <div class="hot3" id="isHot"></div>
-      <div class="map-t" style="margin-top:6px">집값 흐름과 그 주에 늘어난 주제<span>칸에 올리면 그 주 기사가 보입니다</span></div>
+      <div class="is-flow"><div class="map-t" style="margin-top:6px">집값 흐름과 그 주에 늘어난 주제<span>칸에 올리면 그 주 기사가 보입니다</span></div>
       <div class="tline" id="isLine"></div>
-      <div class="cap" style="margin-top:2px">위는 주간 변동률(그 주 월요일 조사)이고, 아래는 그 주에 직전 4주 평균보다 가장 많이 늘어난 주제입니다.</div>
+      <div class="cap" style="margin-top:2px">위는 주간 변동률(그 주 월요일 조사)이고, 아래는 그 주에 직전 4주 평균보다 가장 많이 늘어난 주제입니다.</div></div>
       <details class="hm-fold"><summary>주제별 12주 흐름<span>주제마다 기사 비율이 어떻게 바뀌었는지</span></summary>
         <div class="map-t" style="margin-top:10px">주제별 흐름(최근 12주)<span id="isWk"></span></div><div class="trows" id="isTopics"></div><div class="mood" id="isMood"></div></details>
       <details class="hm-fold"><summary>기사 목록<span>주별 대표 기사와 최근 7일 기사</span></summary>
@@ -698,7 +728,7 @@
         </div></details>
     </div>
     <div class="row2" style="margin-top:14px">
-      <div class="card"><div class="card-h"><div><h3>가계대출 흐름</h3><div class="q">은행 주택관련대출이 얼마나 늘었나</div></div><div class="tools"><span class="asof" id="lnAsof"></span></div></div>
+      <div class="card ln-card"><div class="card-h"><div><h3>가계대출 흐름</h3><div class="q">은행 주택관련대출이 얼마나 늘었나</div></div><div class="tools"><span class="asof" id="lnAsof"></span></div></div>
         <div id="loanTop"></div><div class="legend" id="loanLeg"></div><div class="ch" id="loanCh"></div><div class="cap" id="loanCap"></div></div>
       <div class="card"><div class="card-h"><div><h3>다가오는 일정</h3><div class="q">발표마다 이번에 볼 점</div></div></div><div class="sch" id="sched"></div></div>
     </div>
@@ -1069,6 +1099,41 @@ function phaseOf(code, back = 0) {
   const key = phaseKeyOf(p.now, p.ago);
   return { ...p, key, word: PHW[key], dir: a > 0 ? "up" : a < 0 ? "down" : "flat" };
 }
+// ---- 다음 발표에서 국면이 바뀌는 조건(2026-12-06, 18차) ------------------------------------------------------------
+// 사용자 요청('다 적용해줘', 점검 3번): 주식 대시보드의 '가까워진 가격'처럼 국면이 바뀌기 직전이면 미리 알린다.
+// 다음 주 4주 평균 = (최근 3주 + 다음 주 주간 변동률 x) / 4 이고, 다음 주의 '3개월 전 값'(13주 전 4주 평균)은 이미 정해져 있다.
+// 그래서 국면이 바뀌는 x 의 경계는 다음 주 4주 평균이 ±0.01%(보합 기준 ST)나 3개월 전 값 ±0.02%p(폭 변화 기준 DZ)가 되는 네 점뿐이다.
+// 그 경계로 x 를 구간으로 나누고 구간마다 국면을 매긴다(같은 phaseKeyOf).
+// '가까움' = 이번 주와 같은 폭이어도 국면이 바뀌거나, 가장 가까운 경계가 이번 주 변동률에서 0.02%p(DZ) 안일 때. 기준값은 이 하나만 쓴다.
+// 경계는 발표 숫자(소수 둘째 자리)로 바꿔 적는다. 내려가면 바뀌는 경계는 그보다 작은 가장 큰 값 '이하', 올라가면 그보다 큰 가장 작은 값 '이상'.
+const FLIP = {};
+function flipOf(code) {
+  const sp = speedOf(code), wk = sp.wk, m = sp.m4, n = wk.length, ph = phaseOf(code);
+  if (!ph || n < 15 || ![1, 2, 3].every(k => has(wk[n - k])) || !has(m[n - 13])) return null;
+  const rest = wk[n - 1] + wk[n - 2] + wk[n - 3], ago = m[n - 13], x0 = wk[n - 1], cur = ph.key;
+  const keyAt = x => phaseKeyOf((rest + x) / 4, ago);
+  const pts = [...new Set([ST, -ST, ago + DZ, ago - DZ].map(v => 4 * v - rest))].sort((a, b) => a - b), ed = [-Infinity, ...pts, Infinity], iv = [];
+  for (let i = 0; i + 1 < ed.length; i++) { const lo = ed[i], hi = ed[i + 1], k = keyAt(lo === -Infinity ? hi - 1 : hi === Infinity ? lo + 1 : (lo + hi) / 2);
+    const q = iv[iv.length - 1]; if (q && q.k === k) q.hi = hi; else iv.push({ lo, hi, k }); }
+  const i0 = iv.findIndex(v => x0 >= v.lo && x0 < v.hi); if (i0 < 0) return null;
+  const upV = b => (Math.floor(b * 100 + 1e-6) + 1) / 100, dnV = b => (Math.ceil(b * 100 - 1e-6) - 1) / 100;
+  const t = sp.dates[n - 1], d = new Date(t + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 10);   // 월요일 조사는 그다음 주 목요일에 나온다
+  const rel = `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${"일월화수목금토"[d.getUTCDay()]})`;
+  const w = k => `'${PHW[k]}'`;
+  if (iv[i0].k !== cur) {
+    // 이번 주와 같은 폭이어도 바뀐다. 지금 국면이 이어지는 가장 가까운 구간을 함께 적는다.
+    const to = iv[i0].k, keep = iv.map((v, i) => ({ ...v, i })).filter(v => v.k === cur).sort((a, b) => Math.abs(a.i - i0) - Math.abs(b.i - i0))[0];
+    const kp = keep ? (keep.i > i0 ? `${pct(upV(keep.lo))} 이상` : `${pct(dnV(keep.hi))} 이하`) : "";
+    return (FLIP[code] = { near: true, to: PHW[to], rel,
+      text: `${rel} 발표에서 주간 변동률이 이번 주(${pct(x0)})와 같으면 ${w(to)}${joRo(PHW[to])} 바뀝니다.` + (kp ? ` ${w(cur)}${jo(PHW[cur], "이", "가")} 이어지려면 <b>${kp}</b>${jo(kp, "이어야", "여야")} 합니다.` : "") });
+  }
+  const dnD = isFinite(iv[i0].lo) ? x0 - iv[i0].lo : Infinity, upD = isFinite(iv[i0].hi) ? iv[i0].hi - x0 : Infinity;
+  if (!isFinite(dnD) && !isFinite(upD)) return null;
+  const goUp = upD <= dnD, nb = iv[i0 + (goUp ? 1 : -1)], dist = goUp ? upD : dnD;
+  const cond = goUp ? `${pct(upV(iv[i0].hi))} 이상` : `${pct(dnV(iv[i0].lo))} 이하`;
+  return (FLIP[code] = { near: dist <= DZ, to: PHW[nb.k], rel,
+    text: `${rel} 발표에서 주간 변동률이 <b>${cond}</b>이면 ${w(nb.k)}${joRo(PHW[nb.k])} 바뀝니다(이번 주 ${pct(x0)}).` });
+}
 // ---- 맨 위 카드의 결론(2026-11-28) -----------------------------------------------------------------
 // 사용자: "부동산은 간단명료한 결론이 나오는 구조가 중요". 카드는 큰 글자(국면) → 결론 문장 → 근거 한 줄 → 그래프·숫자
 // → 지난주와 비교 → 눈여겨볼 점 순서로 읽힌다. 결론 문장과 권역은 큰 글자와 같은 4주 평균 주간 변동률로 판단한다.
@@ -1167,6 +1232,27 @@ function sigStat(X, def, kind) {
   }
   return { on: on[X.n - 1], hit, nT: T.length, lead: median(leads), ok, ev };
 }
+// 이 비율은 맞았나(2026-12-06, 18차, 점검 5번. 주식 대시보드의 '과거 기반 예상' 검증과 같은 생각).
+// 자료 시작 156주(3년) 뒤부터 매주, 그 주에 결과까지 알 수 있던 주(12주가 지난 주)만으로 같은 국면 비율을 셌다면
+// '12주 뒤에도 같은 방향' 비율이 실제와 얼마나 맞았는지 센다. 같은 국면이 10주 안 되던 주는 뺀다. 기준값은 미리 정한 이 둘뿐이다.
+// 국면을 나누지 않은 모든 주의 비율(그때까지 알던 것)과도 견준다. 둘 중 무엇이 실제에 가까웠는지는 (예상 비율 − 실제 0·1)² 의 평균으로 잰다.
+const WF_START = 156, WF_MIN = 10;
+function wfOf(X, cur) {
+  const n = X.n, cnt = {}, all = { u: 0, d: 0, N: 0 }, rows = [];
+  const add = (o, dir) => { o.N++; if (dir === 1) o.u++; else if (dir === -1) o.d++; };
+  for (let t = 0; t + PH_H < n; t++) {
+    const s0 = t - PH_H;   // t 주에 12주 뒤 방향까지 알 수 있는 주
+    if (s0 >= 0 && X.key[s0] && has(X.m4[t])) { const k = X.key[s0], dir = stOf(X.m4[t]); add(cnt[k] = cnt[k] || { u: 0, d: 0, N: 0 }, dir); add(all, dir); }
+    const k = X.key[t], cd = stOf(X.m4[t]);
+    if (t < WF_START || !k || !cd || !cnt[k] || cnt[k].N < WF_MIN || !has(X.m4[t + PH_H])) continue;
+    const c = cnt[k];
+    rows.push({ k, p: (cd > 0 ? c.u : c.d) / c.N, pb: (cd > 0 ? all.u : all.d) / all.N, hit: stOf(X.m4[t + PH_H]) === cd ? 1 : 0 });
+  }
+  const sum = (a, f) => a.reduce((z, r) => z + f(r), 0);
+  const st = a => a.length ? { N: a.length, p: Math.round(sum(a, r => r.p) / a.length * 100), hit: Math.round(sum(a, r => r.hit) / a.length * 100),
+    bs: sum(a, r => (r.p - r.hit) ** 2) / a.length, bb: sum(a, r => (r.pb - r.hit) ** 2) / a.length } : null;
+  return { from: X.dates[Math.min(WF_START, n - 1)].slice(0, 4), all: st(rows), cur: st(rows.filter(r => r.k === cur)) };
+}
 function pastOf(city) {
   const X = longOf(city); if (!X) return null;
   const n = X.n, cur = X.key[n - 1]; if (!cur) return null;
@@ -1195,7 +1281,16 @@ function pastOf(city) {
     : `지금 켜진 ${tw} 신호는 ${sigs.length}개 중 ${onL.length}개(${onL.map(s => s.def.s).join(", ")})입니다. ` +
       (good ? `'${good.def.s}' 신호는 과거 켜진 ${good.ev}번 중 ${good.ok}번 26주 안에 ${tw}이 왔습니다.`
             : `과거에는 이 신호${onL.length > 1 ? "들이" : "가"} 켜진 뒤 26주 안에 ${tw}이 온 때가 절반이 안 돼, 신호만으로 ${tw}을 단정하기 어렵습니다.`);
-  return { X, cur, cd, S, B, same, eps, line, from, kind, tw, sigs, sigSum: sigSumL, nT, nT2: X.turns.length - nT };
+  // 4) 이 비율은 맞았나(검증). 보합이면 방향이 없어 적지 않는다.
+  let chk = "";
+  if (cd) { const V = wfOf(X, cur), dw = cd > 0 ? "상승" : "하락", A = V.all, C = V.cur;
+    if (A && A.N >= 52) {
+      const r = A.bs / A.bb, cmp = r < 0.95 ? "국면을 나누지 않고 모든 주로 센 비율보다 실제에 더 가까웠습니다." : r > 1.05 ? "국면을 나누지 않고 모든 주로 센 비율보다 오히려 덜 맞았습니다."
+        : "국면을 나누지 않고 모든 주로 센 비율과 맞는 정도가 비슷했습니다. 국면을 나눠 본다고 더 잘 맞지는 않았습니다.";
+      chk = (C ? `${V.from}년부터 매주 그때까지의 자료로만 다시 셌다면, '${PHW[cur]}'${jo(PHW[cur], "이었던", "였던")} ${C.N}주에 '12주 뒤에도 ${dw}' 비율은 평균 ${C.p}%로 나왔고, 실제로 12주 뒤에도 ${dw}이었던 주는 ${C.hit}%였습니다.${C.N < 30 ? " 주 수가 적어 참고용입니다." : ""} `
+        : `${V.from}년부터 매주 그때까지의 자료로만 다시 셌을 때 '${PHW[cur]}'${jo(PHW[cur], "이었던", "였던")} 주는 셀 만큼 많지 않았습니다. `) + `모든 국면을 합쳐 보면 국면별 비율은 ${cmp}`;
+    } }
+  return { X, cur, cd, S, B, same, eps, line, from, kind, tw, sigs, sigSum: sigSumL, nT, nT2: X.turns.length - nT, chk };
 }
 const PAST = { seoul: pastOf("seoul"), busan: pastOf("busan") };
 // 정책·금리 발표 목록: 기준금리 변경(config.rateChanges, 그 뒤는 수집 스크립트가 쌓은 ecos.baseRateChg)과 대책(policyHistory + policies)
@@ -1313,7 +1408,7 @@ function notesHtml(city) {
 function hero(city) {
   const c = CITY[city], s = W(`sale:${c.code}`), wk = wkChg(s), el = $(`hero-${city}`), nt = notesOf(city);
   const s1 = chg(s, 1), s12 = chg(s, 12), s52 = chg(s, 52), up = streak(wk, true), dn = streak(wk, false), mo = momOf(c.code), ph = phaseOf(c.code);
-  const dir = ph ? ph.dir : "flat";
+  const dir = ph ? ph.dir : "flat", fl = flipOf(c.code);
   const run = up >= 2 ? `<b>${up}주 연속 상승</b>했습니다.` : dn >= 2 ? `<b>${dn}주 연속 하락</b>했습니다.` : `이번 주는 <b>${pct(s1)}</b>입니다.`;
   // 화살표 기울기 = 지금 속도(4주 평균 주간 변동률). ±0.2%에서 가장 가파르다.
   const ang = ph ? Math.max(-1, Math.min(1, ph.now / 0.2)) * 52 : 0;
@@ -1330,7 +1425,7 @@ function hero(city) {
   el.className = `hero ${dir}`; el.style.setProperty("--cc", `var(${c.col})`);
   el.innerHTML = `<div class="h-top"><span class="h-city">${c.nm} 아파트</span>${has(H.now) ? `<span class="heat-chip ${heatCls(H.now)}" title="시장 온도: 아래 '거래와 심리'의 시장 온도 추이 설명 참고">시장 온도 <b>${H.now}</b>${heatLabel(H.now)}</span>` : ""}</div>
     <div class="h-main"><svg class="h-arrow" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31"/><g transform="rotate(${(-ang).toFixed(1)} 32 32)"><path d="M15 32 H47 M36 20 L48 32 L36 44"/></g></svg>
-      <div><div class="h-word">${esc(ph ? ph.word : "자료 부족")}</div>${nt.con ? `<div class="h-con">${nt.con}</div>` : ""}<div class="h-sub">${nt.ev || `${run} ${mo.long}`}</div></div></div>
+      <div><div class="h-word">${esc(ph ? ph.word : "자료 부족")}</div>${nt.con ? `<div class="h-con">${nt.con}</div>` : ""}<div class="h-sub">${nt.ev || `${run} ${mo.long}`}</div>${fl ? `<div class="h-flip">${fl.near ? `<span class="near-chip">${esc(fl.to)} 가까움</span>` : ""}${fl.text}</div>` : ""}</div></div>
     <div class="h-chart" id="hc-${city}"></div>
     <div class="h-nums"><div><span>1년</span><b class="${clsL(s52)}">${pctL(s52)}</b></div><div><span>3개월</span><b class="${clsL(s12)}">${pctL(s12)}</b></div><div><span>이번 주</span><b class="${cls(s1)}">${pct(s1)}</b></div></div>
     ${money ? `<p class="h-money">${money}</p>` : ""}
@@ -1430,7 +1525,7 @@ function pastSec() {
   const PW = innerWidth >= 700 ? " open" : "";
   const sg2 = v => { if (!has(v)) return "–"; const r = +v.toFixed(2); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); };
   const bar = (S, base) => `<div class="pa-bar${base ? " base" : ""}">` + [["u", S.u, "상승"], ["f", S.f, "보합"], ["d", S.d, "하락"]].filter(([, v]) => v > 0)
-    .map(([k, v, w]) => `<span class="${k}" style="flex:${v} 1 0">${base || v < 12 ? "" : `${w} ${v}%`}</span>`).join("") + `</div>`;
+    .map(([k, v, w]) => `<span class="${k}" style="flex:${v} 1 0">${base || v < (innerWidth < 520 ? 16 : 12) ? "" : `${w} ${v}%`}</span>`).join("") + `</div>`;
   $("pastAn").innerHTML = ["seoul", "busan"].map(city => {
     const P = PAST[city], c = CITY[city];
     if (!P) return `<div class="card"><div class="card-h"><h3>${c.nm}</h3></div><p class="note">2012년 이후 자료를 받는 중입니다. 다음 갱신 때 채워집니다.</p></div>`;
@@ -1447,7 +1542,7 @@ function pastSec() {
       <div class="pa-base"><span>${P.from} 모든 주로 보면 12주 뒤 상승 ${B.u}%, 보합 ${B.f}%, 하락 ${B.d}%입니다.</span>${bar(B, true)}</div>
       <ul class="pa-l"><li>12주 누적 변동률은 중앙값 <b class="${clsL(median(c12))}">${pctLZ(median(c12))}</b>(가운데 절반 ${q(c12, 0.25)} ~ ${q(c12, 0.75)})입니다.</li>
         ${c26.some(has) ? `<li>26주(약 6개월) 누적 변동률은 중앙값 <b class="${clsL(median(c26))}">${pctLZ(median(c26))}</b>(가운데 절반 ${q(c26, 0.25)} ~ ${q(c26, 0.75)})입니다.</li>` : ""}
-        ${S.N && S.N < 30 ? `<li>같은 국면이었던 주가 적어 참고용입니다.</li>` : ""}</ul>${eps}</div>`;
+        ${S.N && S.N < 30 ? `<li>같은 국면이었던 주가 적어 참고용입니다.</li>` : ""}</ul>${P.chk ? `<div class="pa-h">이 비율은 맞았나</div><p class="pa-chk">${esc(P.chk)}</p>` : ""}${eps}</div>`;
   }).join("");
   // 전환 신호 점검
   const sigCol = city => { const P = PAST[city], c = CITY[city]; if (!P) return "";
@@ -1860,7 +1955,19 @@ function myHomeForm(h) {
       <div class="mh-btns"><button type="button" data-mh="save" class="pri">저장</button><button type="button" data-mh="cancel">닫기</button>${h ? `<button type="button" data-mh="clear">지우기</button>` : ""}</div>
     </div><div class="mh-note" id="mhMsg">구와 계약·입주 시기를 넣으면 맨 위에 그 구 기준으로 지금 흐름, 계약 뒤 변화, 입주 때 전세, 잔금 대출 금리를 정리합니다. 넣은 값은 이 브라우저에만 저장되고 공개 페이지와 저장소에는 남지 않습니다.</div>`;
 }
+// 휴대폰 맨 위 두 도시 결론 줄(2026-12-06, 18차, 점검 4번. 주식 대시보드의 '오늘의 판정' 줄과 같은 생각).
+// 휴대폰에서는 두 카드가 위아래로 쌓여 둘째 도시의 결론이 1,300px 넘게 아래에 있었다. 줄을 누르면 그 카드로 간다.
+// 내 분양권이 부산이면 줄과 카드 모두 부산을 먼저 둔다(넓은 화면의 좌우 순서는 다른 그림과 맞춰 그대로 둔다).
+function todayPh() {
+  const el = $("todayPh"), hs = $("heroes"); if (!el || !hs) return;
+  const bf = !!(MH && MH.city === "busan"), order = bf ? ["busan", "seoul"] : ["seoul", "busan"];
+  hs.classList.toggle("bf", bf);
+  el.innerHTML = order.map(city => { const c = CITY[city], ph = phaseOf(c.code), fl = FLIP[c.code];
+    return `<a class="tp-row" href="#hero-${city}" style="--cc:var(${c.col})"><span class="tp-c">${c.nm}</span><b class="tp-w ${ph ? ph.dir : ""}">${esc(ph ? ph.word : "자료 부족")}</b>` +
+      `${ph ? `<span class="tp-n">4주 평균 ${pct(ph.now)}</span>` : ""}${fl && fl.near ? `<span class="near-chip">${esc(fl.to)} 가까움</span>` : ""}</a>`; }).join("");
+}
 function myHome(edit) {
+  todayPh();
   const el = $("myhome"), add = $("mhAdd");
   if (edit) { el.className = "brief myhome"; el.style.removeProperty("--cc"); el.innerHTML = myHomeForm(MH); el.hidden = false; add.hidden = true; return; }
   if (!MH) { el.hidden = true; el.innerHTML = ""; add.hidden = false; return; }
@@ -2371,7 +2478,8 @@ function brief(city) {
     sub: mo.short, tag: mo.tag, run, long: mo.long, bullets: L.map(([k, v]) => [k, plain(v)]),
     con: (CONC[city] || {}).con || "", ev: (CONC[city] || {}).ev || "", wow: ((CONC[city] || {}).wow || []).map(plain), watch: ((CONC[city] || {}).watch || []).map(plain),
     sig: SIG[city].list.map(x => ({ g: x.g, label: x.label, ar: x.ar, d: x.d, na: !!x.na })), sigSum: sigSum(city, false),
-    past: PAST[city] ? { line: PAST[city].line, sig: PAST[city].sigSum, ev: evSentence(city) } : null };
+    past: PAST[city] ? { line: PAST[city].line, sig: PAST[city].sigSum, ev: evSentence(city), chk: PAST[city].chk || "" } : null,
+    flip: FLIP[c.code] ? { text: FLIP[c.code].text, near: FLIP[c.code].near, to: FLIP[c.code].to } : null };
   const el = $(`brief-${city}`); el.style.setProperty("--cc", `var(${c.col})`);
   el.innerHTML = `<div class="b-city">${c.nm} 아파트</div><ul>${L.map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join("")}</ul>`;
 }
@@ -2533,13 +2641,9 @@ $("terms").innerHTML = [
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())); let add = (4 - d.getUTCDay() + 7) % 7;
   if (add === 0 && now.getUTCHours() >= 14) add = 7; d.setUTCDate(d.getUTCDate() + add);
   const today = now.toISOString().slice(0, 10), L = [];
-  // 주간: 다음 발표 한 주로 4주 평균의 방향(±0.01%)이 바뀌는 주간 변동률. 다음 4주 평균 = (최근 3주 + 다음 주) ÷ 4, 발표 값은 소수 둘째 자리.
-  const flip = c => { const code = CITY[c].code, w = speedOf(code).wk, n = w.length; if (n < 4) return "";
-    const s3 = w[n - 1] + w[n - 2] + w[n - 3], a = stOf(m4At(code)), nm = CITY[c].nm, J = jo(nm, "은", "는");
-    const upT = Math.ceil((4 * ST - s3) * 100 - 1e-9) / 100, dnT = Math.floor((-4 * ST - s3) * 100 + 1e-9) / 100;
-    if (a > 0) return `${nm}${J} 주간 변동률이 ${pct(upT - 0.01)} 이하이면 4주 평균이 상승 기준(+0.01%)보다 낮아집니다.`;
-    if (a < 0) return `${nm}${J} 주간 변동률이 ${pct(dnT + 0.01)} 이상이면 4주 평균이 하락 기준(−0.01%)보다 높아집니다.`;
-    return `${nm}${J} 주간 변동률이 ${pct(upT)} 이상이면 4주 평균이 상승, ${pct(dnT)} 이하이면 하락이 됩니다.`; };
+  // 주간: 다음 발표로 국면이 바뀌기 직전('가까움')인 도시만 적는다. 바뀌는 조건(주간 변동률 경계)은 맨 위 카드와 메일 흐름 정리에 있어
+  // 여기서 숫자를 되풀이하지 않는다(2026-12-06 18차, 계산은 flipOf 하나. 17차에는 4주 평균 방향만 따로 셌다).
+  const flip = c => { const f = FLIP[CITY[c].code], nm = CITY[c].nm; return f && f.near ? `${nm}${jo(nm, "은", "는")} 이번 발표로 국면이 '${f.to}'${joRo(f.to)} 바뀔 수 있습니다.` : ""; };
   const fresh = [...RC.map(r => ({ date: r.date, t: `${rDate(r.date)} 기준금리 ${r.to > r.from ? "인상" : "인하"}` })), ...(D.meta.policies || []).map(p => ({ date: p.date, t: `${p.label} 대책` }))]
     .filter(e => e.date > wkDate && e.date <= today).sort((a, b) => a.date < b.date ? -1 : 1).map(e => e.t);
   L.push({ k: "발표", n: "주간 아파트 가격동향(한국부동산원, 14시)", w: day(d), why: [fresh.length ? `${fresh.join(", ")} 뒤 첫 조사입니다.` : "", flip("seoul"), flip("busan")].filter(Boolean).join(" ") });
@@ -2594,6 +2698,27 @@ if (MS) {
     const d = document.createElement("div"); d.className = "ch"; host.appendChild(d); chart(d, flowOpt("wk", 52)); }
   else if (MS === "temp") { const d = document.createElement("div"); d.className = "ch"; host.appendChild(d); chart(d, { ...CH.find(c => c.el.id === "tempCh").opt }); }
   document.title = "H=" + Math.ceil(host.getBoundingClientRect().height);
+}
+
+// ---- 핵심만 보기(2026-12-06, 18차, 점검 6번) ---------------------------------------------------------------------
+// 휴대폰 화면이 18,000px 넘게 길었다(지수 현황판 3,200px, 요즘 이슈 2,800px). 켜면 결론 카드, 국면과 흐름, 과거와 비교(도시 카드),
+// 핵심 이슈와 다가오는 일정, 자료 상태만 남긴다. 고른 값은 이 브라우저에만 기억한다. 접힌 구역으로 가는 링크를 누르면 모두 보기로 돌아간다.
+const CORE_KEY = "re-core-v1";
+function setCore(on, save) {
+  document.body.classList.toggle("core", on);
+  $("coreBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  $("coreNote").hidden = !on;
+  if (save) { try { localStorage.setItem(CORE_KEY, on ? "1" : "0"); } catch (e) { /* 기억하지 못해도 화면은 바뀐다 */ } }
+  // 접혀 있는 동안 화면 폭이 바뀌었으면 그 그림은 폭을 못 재고 그려졌다. 펼칠 때 다시 그린다.
+  if (!on) { CH.forEach(c => { if (c.el.isConnected && c.el.clientWidth) draw(c); }); VIS.forEach(f => f()); }
+}
+if (!MS && $("coreBtn")) {
+  let on = false; try { on = localStorage.getItem(CORE_KEY) === "1"; } catch (e) { /* 저장소를 못 쓰면 모두 보기 */ }
+  if (on) { setCore(true, false); const t = location.hash && document.getElementById(location.hash.slice(1)); if (t && !t.getClientRects().length) setCore(false, false); }
+  $("coreBtn").addEventListener("click", () => setCore(!document.body.classList.contains("core"), true));
+  $("coreOff").addEventListener("click", () => setCore(false, true));
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !document.body.classList.contains("core")) return;
+    const t = document.getElementById(a.getAttribute("href").slice(1)); if (t && !t.getClientRects().length) setCore(false, false); }, true);
 }
 
 // ---- 화면 모드·크기 -----------------------------------------------------------------------------
