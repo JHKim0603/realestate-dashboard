@@ -397,6 +397,8 @@ function Get-GNews([string]$q) {
 }
 function ConvertTo-NewsItem($it) {
     $src = if ($it.source -is [string]) { $it.source } else { [string]$it.source.'#text' }
+    # 출처 이름 자리에 주소만 온 기사('www.areyou.co.kr')는 뺀다. 언론사 이름을 등록하지 않은 작은 사이트라 관련 없는 기사가 많았다(2026-12-08).
+    if ($src -and $src.Trim() -match '^(https?://|www\.)') { return }
     $t = [string]$it.title
     # 언론사가 제목에 " - 언론사"를 이미 넣은 경우 구글이 한 번 더 붙이므로 끝에서 되풀이해 지운다
     while ($src -and $t.TrimEnd().EndsWith(" - $src")) { $t = $t.TrimEnd(); $t = $t.Substring(0, $t.Length - $src.Length - 3) }

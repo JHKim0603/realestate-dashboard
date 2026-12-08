@@ -200,7 +200,7 @@ def signals(city):
         ("전세 " + ("상승" if has(j12) and j12 > 0.1 else "하락" if has(j12) and j12 < -0.1 else "보합"), lvl(j12, 0.1), lvl(j12, 0.1)),
         ("거래 " + ("증가" if has(trch) and trch > 5 else "감소" if has(trch) and trch < -5 else "비슷"), lvl(trch, 5), lvl(trch, 5)),
         ("미분양 " + ("증가" if has(uch) and uch > 5 else "감소" if has(uch) and uch < -5 else "비슷"), -lvl(uch, 5), lvl(uch, 5)),
-        (("매수 우위" if buy >= 100 else "매도 우위") if has(buy) else "매수심리 –", (1 if buy >= 100 else -1) if has(buy) else 0, (1 if buy >= 100 else -1) if has(buy) else 0)]}
+        (("사려는 사람 많음" if buy >= 100 else "팔려는 사람 많음") if has(buy) else "매수심리 –", (1 if buy >= 100 else -1) if has(buy) else 0, (1 if buy >= 100 else -1) if has(buy) else 0)]}
 
 
 # ---- 그림(SVG → 크롬 → PNG) ---------------------------------------------------------------------
@@ -553,12 +553,12 @@ def brief_block():
             continue
         d = x.get("dir")
         col = COLOR.get(d, INK) if d != "flat" else INK
-        # 화면 맨 위 카드와 같은 순서: 국면 → 결론 문장 → 근거 한 줄 → 지난주와 비교 → 눈여겨볼 점 → 판단 근거(2026-11-28).
+        # 화면 맨 위 카드와 같은 순서: 국면 → 결론 문장 → 근거 한 줄 → 지난주와 비교 → 지금 주목할 점 → 판단 근거(2026-11-28).
         # 결론 문장이 없는 예전 요약이면 예전처럼 run·long 문장을 쓴다.
         con = x.get("con") or ""
         ev = x.get("ev") or f'{esc(x.get("run", ""))} {x.get("long", "")}'
         # 같은 묶음의 둘째 줄부터는 꼬리표를 비운다(줄마다 '지난주'가 되풀이되면 기계적으로 읽힘).
-        notes = [("지난주" if i == 0 else "", v) for i, v in enumerate(x.get("wow") or [])] + [("눈여겨볼" if i == 0 else "", v) for i, v in enumerate(x.get("watch") or [])]
+        notes = [("지난주" if i == 0 else "", v) for i, v in enumerate(x.get("wow") or [])] + [("주목할 점" if i == 0 else "", v) for i, v in enumerate(x.get("watch") or [])]
         out += card(f'<div style="font-size:13px;font-weight:800;color:{CITY_COL[c]}">{esc(x["name"])} 아파트</div>'
                     f'<div style="font-size:22px;font-weight:800;color:{col};letter-spacing:-0.4px;margin-top:2px">{esc(x["word"])}</div>'
                     + (f'<div style="font-size:14.5px;font-weight:700;color:{INK};line-height:1.55;margin-top:4px">{con}</div>' if con else "")

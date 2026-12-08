@@ -667,7 +667,7 @@
       <div class="card-h"><div class="k-head" id="isHead"></div>
         <div class="tools"><span class="asof" id="isAsof"></span><div class="seg" role="group" aria-label="뉴스 묶음" id="isSeg"><button type="button" data-g="seoul" class="on">서울</button><button type="button" data-g="busan">부산</button><button type="button" data-g="nation">전국·정책</button></div></div></div>
       <div class="hot3" id="isHot"></div>
-      <div class="is-flow"><div class="map-t" style="margin-top:6px">집값 흐름과 그 주에 늘어난 주제<span>칸에 올리면 그 주 기사가 보입니다</span></div>
+      <div class="is-flow"><div class="map-t" style="margin-top:6px">집값 흐름과 그 주에 늘어난 주제<span>칸에 마우스를 올리면 그 주 기사가 보입니다</span></div>
       <div class="tline" id="isLine"></div>
       <div class="cap" style="margin-top:2px">위는 주간 변동률(그 주 월요일 조사)이고, 아래는 그 주에 직전 4주 평균보다 가장 많이 늘어난 주제입니다.</div></div>
       <details class="hm-fold"><summary>주제별 12주 흐름<span>주제마다 기사 비율이 어떻게 바뀌었는지</span></summary>
@@ -1008,7 +1008,7 @@ function signalsOf(city) {
     { g: "가격", label: `집값 ${mv(s12, 0.1, "상승", "하락", "보합")}`, ar: lvl(s12, 0.1), d: lvl(s12, 0.1), na: !has(s12), t: `매매가격 3개월 ${pct(s12, 1)}` },
     { g: "가격", label: `전세 ${mv(j12, 0.1, "상승", "하락", "보합")}`, ar: lvl(j12, 0.1), d: lvl(j12, 0.1), na: !has(j12), t: `전세가격 3개월 ${pct(j12, 1)}` },
     { g: "가격", label: `실거래 ${mv(tx3, 0.2, "상승", "하락", "보합")}`, ar: lvl(tx3, 0.2), d: lvl(tx3, 0.2), na: !has(tx3), t: `실거래가격지수 3개월 ${pct(tx3, 1)}(${mAsof(lastKey(tx))})` },
-    { g: "심리·거래", label: has(buy) ? (c100(buy) > 0 ? "매수 우위" : c100(buy) < 0 ? "매도 우위" : "매수·매도 균형") : "매수심리 –", ar: c100(buy), d: c100(buy), na: !has(buy), t: `매수우위지수 ${r0(buy)}(100보다 크면 사려는 사람이 많음)` },
+    { g: "심리·거래", label: has(buy) ? (c100(buy) > 0 ? "사려는 사람 많음" : c100(buy) < 0 ? "팔려는 사람 많음" : "매수·매도 비슷") : "매수심리 –", ar: c100(buy), d: c100(buy), na: !has(buy), t: `매수우위지수 ${r0(buy)}(100보다 크면 사려는 사람이 많음)` },
     { g: "심리·거래", label: has(rnt) ? `전세 물건 ${c100(rnt) > 0 ? "부족" : c100(rnt) < 0 ? "여유" : "균형"}` : "전세수급 –", ar: c100(rnt), d: c100(rnt), na: !has(rnt), t: `전세수급지수 ${r0(rnt)}(100보다 크면 전세 물건이 모자람)` },
     { g: "심리·거래", label: has(csi) ? `전망 ${c100(csi) > 0 ? "상승 우세" : c100(csi) < 0 ? "하락 우세" : "반반"}` : "전망 –", ar: c100(csi), d: c100(csi), na: !has(csi), t: `주택가격전망 CSI ${r0(csi)}${city === "busan" ? "(6대 광역시)" : ""}` },
     { g: "심리·거래", label: `거래 ${mv(trch, 5, "증가", "감소", "비슷")}`, ar: lvl(trch, 5), d: lvl(trch, 5), na: !has(trch), t: `거래량(3개월 평균) 1년 전보다 ${pct(trch, 0)}` },
@@ -1176,14 +1176,14 @@ function longOf(city) {
 const lv4 = (a, n) => has(a[n - 1]) ? `4주 평균 ${Math.round(a[n - 1])}${has(a[n - 13]) ? `(12주 전 ${Math.round(a[n - 13])})` : ""}` : "–";
 const SIGDEF = {
   up2dn: [
-    { s: "매수우위 하락", n: "매수우위지수가 12주 사이 5 이상 내림", on: (X, i) => has(dif12(X.bm4, i)) && dif12(X.bm4, i) <= -5, v: X => lv4(X.bm4, X.n) },
-    { s: "전세수급 하락", n: "전세수급지수가 12주 사이 5 이상 내림", on: (X, i) => has(dif12(X.rm4, i)) && dif12(X.rm4, i) <= -5, v: X => lv4(X.rm4, X.n) },
+    { s: "매수우위 하락", n: "매수우위지수가 12주 새 5 이상 하락", on: (X, i) => has(dif12(X.bm4, i)) && dif12(X.bm4, i) <= -5, v: X => lv4(X.bm4, X.n) },
+    { s: "전세수급 하락", n: "전세수급지수가 12주 새 5 이상 하락", on: (X, i) => has(dif12(X.rm4, i)) && dif12(X.rm4, i) <= -5, v: X => lv4(X.rm4, X.n) },
     { s: "매수우위 100 아래", n: "매수우위지수 100 아래(팔려는 사람이 더 많음)", on: (X, i) => has(X.bm4[i]) && X.bm4[i] < 100, v: X => lv4(X.bm4, X.n) },
     { s: "전셋값 하락", n: "전셋값 하락(4주 평균 주간 −0.01% 이하)", on: (X, i) => has(X.jm4[i]) && X.jm4[i] <= -0.01, v: X => `4주 평균 주간 ${pct(X.jm4[X.n - 1])}` },
     { s: "상승 둔화", n: "국면 '상승 둔화'", on: (X, i) => X.key[i] === "upSlow", v: X => `지금 ${PHW[X.key[X.n - 1]] || "–"}` }],
   dn2up: [
-    { s: "매수우위 상승", n: "매수우위지수가 12주 사이 5 이상 오름", on: (X, i) => has(dif12(X.bm4, i)) && dif12(X.bm4, i) >= 5, v: X => lv4(X.bm4, X.n) },
-    { s: "전세수급 상승", n: "전세수급지수가 12주 사이 5 이상 오름", on: (X, i) => has(dif12(X.rm4, i)) && dif12(X.rm4, i) >= 5, v: X => lv4(X.rm4, X.n) },
+    { s: "매수우위 상승", n: "매수우위지수가 12주 새 5 이상 상승", on: (X, i) => has(dif12(X.bm4, i)) && dif12(X.bm4, i) >= 5, v: X => lv4(X.bm4, X.n) },
+    { s: "전세수급 상승", n: "전세수급지수가 12주 새 5 이상 상승", on: (X, i) => has(dif12(X.rm4, i)) && dif12(X.rm4, i) >= 5, v: X => lv4(X.rm4, X.n) },
     { s: "전세수급 100 위", n: "전세수급지수 100 위(전세 물건이 모자람)", on: (X, i) => has(X.rm4[i]) && X.rm4[i] >= 100, v: X => lv4(X.rm4, X.n) },
     { s: "전셋값 상승", n: "전셋값 상승(4주 평균 주간 +0.01% 이상)", on: (X, i) => has(X.jm4[i]) && X.jm4[i] >= 0.01, v: X => `4주 평균 주간 ${pct(X.jm4[X.n - 1])}` },
     { s: "하락 둔화", n: "국면 '하락 둔화'", on: (X, i) => X.key[i] === "dnSlow", v: X => `지금 ${PHW[X.key[X.n - 1]] || "–"}` }]
@@ -1252,10 +1252,10 @@ function pastOf(city) {
   let chk = "";
   if (cd) { const V = wfOf(X, cur), dw = cd > 0 ? "상승" : "하락", A = V.all, C = V.cur;
     if (A && A.N >= 52) {
-      const r = A.bs / A.bb, cmp = r < 0.95 ? "국면을 나누지 않고 모든 주로 센 비율보다 실제에 더 가까웠습니다." : r > 1.05 ? "국면을 나누지 않고 모든 주로 센 비율보다 오히려 덜 맞았습니다."
-        : "국면을 나누지 않고 모든 주로 센 비율과 맞는 정도가 비슷했습니다. 국면을 나눠 본다고 더 잘 맞지는 않았습니다.";
+      const r = A.bs / A.bb, cmp = r < 0.95 ? "국면을 나눠 센 비율이 나누지 않고 센 비율보다 실제에 더 가까웠습니다." : r > 1.05 ? "국면을 나눠 센 비율이 나누지 않고 센 비율보다 오히려 덜 맞았습니다."
+        : "국면을 나눠 센 비율과 나누지 않고 센 비율이 비슷하게 맞았습니다. 국면을 나눠 본다고 더 잘 맞지는 않았습니다.";
       chk = (C ? `${V.from}년부터 매주 그때까지의 자료로만 다시 셌다면, '${PHW[cur]}'${jo(PHW[cur], "이었던", "였던")} ${C.N}주에 '12주 뒤에도 ${dw}' 비율은 평균 ${C.p}%로 나왔고, 실제로 12주 뒤에도 ${dw}이었던 주는 ${C.hit}%였습니다.${C.N < 30 ? " 주 수가 적어 참고용입니다." : ""} `
-        : `${V.from}년부터 매주 그때까지의 자료로만 다시 셌을 때 '${PHW[cur]}'${jo(PHW[cur], "이었던", "였던")} 주는 셀 만큼 많지 않았습니다. `) + `모든 국면을 합쳐 보면 국면별 비율은 ${cmp}`;
+        : `${V.from}년부터 매주 그때까지의 자료로만 다시 셌을 때 '${PHW[cur]}'${jo(PHW[cur], "이었던", "였던")} 주는 셀 만큼 많지 않았습니다. `) + `모든 국면을 합쳐 보면 ${cmp}`;
     } }
   return { X, cur, cd, S, B, same, eps, line, from, kind, tw, sigs, sigSum: sigSumL, nT, nT2: X.turns.length - nT, chk };
 }
@@ -1369,7 +1369,7 @@ function notesOf(city) {
 function notesHtml(city) {
   const n = CONC[city] || notesOf(city), dts = speedOf(CITY[city].code).dates, dl = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   const box = (t, sub, L) => L.length ? `<div class="hn"><div class="hn-t">${t}${sub ? `<span>${sub}</span>` : ""}</div><ul>${L.map(x => `<li>${x}</li>`).join("")}</ul></div>` : "";
-  const h = box("지난주와 비교", dts.length > 1 ? `${dl(dts[dts.length - 2])} → ${dl(dts[dts.length - 1])} 조사` : "", n.wow) + box("눈여겨볼 점", "", n.watch);
+  const h = box("지난주와 비교", dts.length > 1 ? `${dl(dts[dts.length - 2])} → ${dl(dts[dts.length - 1])} 조사` : "", n.wow) + box("지금 주목할 점", "", n.watch);
   return h ? `<div class="h-notes">${h}</div>` : "";
 }
 function hero(city) {
@@ -1390,7 +1390,7 @@ function hero(city) {
     `<span class="sig ${x.d > 0 ? "p" : x.d < 0 ? "n" : ""}" title="${esc(x.t)}"><i>${x.ar > 0 ? "▲" : x.ar < 0 ? "▼" : "–"}</i>${esc(x.label)}</span>`).join("");
   const H = HEAT[city];
   el.className = `hero ${dir}`; el.style.setProperty("--cc", `var(${c.col})`);
-  el.innerHTML = `<div class="h-top"><span class="h-city">${c.nm} 아파트</span>${has(H.now) ? `<span class="heat-chip ${heatCls(H.now)}" title="시장 온도: 아래 '거래와 심리'의 시장 온도 추이 설명 참고">시장 온도 <b>${H.now}</b>${heatLabel(H.now)}</span>` : ""}</div>
+  el.innerHTML = `<div class="h-top"><span class="h-city">${c.nm} 아파트</span>${has(H.now) ? `<span class="heat-chip ${heatCls(H.now)}" title="시장 온도: 아래 '거래와 시장 온도'의 시장 온도 추이 설명 참고">시장 온도 <b>${H.now}</b>${heatLabel(H.now)}</span>` : ""}</div>
     <div class="h-main"><svg class="h-arrow" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31"/><g transform="rotate(${(-ang).toFixed(1)} 32 32)"><path d="M15 32 H47 M36 20 L48 32 L36 44"/></g></svg>
       <div><div class="h-word">${esc(ph ? ph.word : "자료 부족")}</div>${nt.con ? `<div class="h-con">${nt.con}</div>` : ""}<div class="h-sub">${nt.ev || `${run} ${mo.long}`}</div>${fl ? `<div class="h-flip">${fl.near ? `<span class="near-chip">${esc(fl.to)} 가까움</span>` : ""}${fl.text}</div>` : ""}</div></div>
     <div class="h-chart" id="hc-${city}"></div>
@@ -1441,7 +1441,7 @@ VIS.push(() => { heroChart("seoul"); heroChart("busan"); });
 const lastTrade = lastKey(M("trade:seoul"));
 $("asof").textContent = `${wkAsof} 반영, ${D.generated} 갱신`;
 // 신호 칩 설명은 두 카드에 똑같이 되풀이되어(2026-11-28 점검) 여기 한 번만 둔다. 카드에는 요인 개수만 남긴다.
-const freshNote = () => { $("fresh").innerHTML = `신호의 빨강은 집값을 올리는 요인, 파랑은 내리는 요인입니다(▲▼는 지표의 방향). 집값·전세·매수우위·전세수급은 <b>${wkAsof}</b> 기준입니다(한국부동산원 주간 통계, 매주 목요일 발표). 실거래·거래·전망·미분양·금리는 월간 통계입니다(신고와 집계에 1~2개월 걸려 실거래·거래는 <b>${mAsof(lastTrade)}</b>, 지수마다 달은 지수 현황판에 있습니다). 큰 글자는 최근 4주 평균 주간 변동률의 방향과, 그 폭이 3개월 전보다 커졌는지 줄었는지로 정합니다. 화살표 기울기는 지금 속도입니다. ` +
+const freshNote = () => { $("fresh").innerHTML = `신호의 빨강은 집값을 올리는 요인, 파랑은 내리는 요인입니다(▲▼는 지표의 방향). 집값·전세·매수우위·전세수급은 <b>${wkAsof}</b> 기준입니다(한국부동산원 주간 통계, 매주 목요일 발표). 실거래·거래·전망·미분양·금리는 월간 통계입니다(신고와 집계에 1~2개월 걸려 실거래·거래는 <b>${mAsof(lastTrade)}</b>, 지수별 기준 달은 지수 현황판에 있습니다). 큰 글자는 최근 4주 평균 주간 변동률의 방향과, 그 폭이 3개월 전보다 커졌는지 줄었는지로 정합니다. 화살표 기울기는 지금 속도입니다. ` +
   (SCALE === "own" ? "지금은 도시마다 눈금이 달라, 두 그래프의 높이로 크기를 견줄 수 없습니다." : "두 도시 그래프는 같은 눈금입니다."); };
 freshNote();
 
@@ -1508,8 +1508,8 @@ function pastSec() {
         <div class="q">${P.from} 같은 국면이었던 ${S.N}주, 그 12주(약 3개월) 뒤</div></div><span class="asof">${wkAsof}</span></div>
       <div class="pa-big">${big}</div>${bar(S)}
       <div class="pa-base"><span>${P.from} 모든 주로 보면 12주 뒤 상승 ${B.u}%, 보합 ${B.f}%, 하락 ${B.d}%입니다.</span>${bar(B, true)}</div>
-      <ul class="pa-l"><li>12주 누적 변동률은 중앙값 <b class="${clsL(median(c12))}">${pctLZ(median(c12))}</b>(가운데 절반 ${q(c12, 0.25)} ~ ${q(c12, 0.75)})입니다.</li>
-        ${c26.some(has) ? `<li>26주(약 6개월) 누적 변동률은 중앙값 <b class="${clsL(median(c26))}">${pctLZ(median(c26))}</b>(가운데 절반 ${q(c26, 0.25)} ~ ${q(c26, 0.75)})입니다.</li>` : ""}
+      <ul class="pa-l"><li>12주 누적 변동률은 보통 <b class="${clsL(median(c12))}">${pctLZ(median(c12))}</b>였고, 절반은 ${q(c12, 0.25)} ~ ${q(c12, 0.75)} 사이였습니다.</li>
+        ${c26.some(has) ? `<li>26주(약 6개월) 누적 변동률은 보통 <b class="${clsL(median(c26))}">${pctLZ(median(c26))}</b>였고, 절반은 ${q(c26, 0.25)} ~ ${q(c26, 0.75)} 사이였습니다.</li>` : ""}
         ${S.N && S.N < 30 ? `<li>같은 국면이었던 주가 적어 참고용입니다.</li>` : ""}</ul>${P.chk ? `<div class="pa-h">이 비율은 맞았나</div><p class="pa-chk">${esc(P.chk)}</p>` : ""}${eps}</div>`;
   }).join("");
   // 전환 신호 점검
@@ -1537,7 +1537,7 @@ function pastSec() {
     <div class="pt-w"><table class="pt ev">${head}<tbody>${recent.map(row).join("")}</tbody></table></div>
     ${older.length ? `<div class="foldy"><details><summary>지난 발표 모두 보기<span>${older.length}건</span></summary><div class="pt-w"><table class="pt ev">${head}<tbody>${older.map(row).join("")}</tbody></table></div></details></div>` : ""}
     <p class="note">±0.01%p 안의 차이는 비슷한 것으로 셌습니다. 같은 때에 다른 일(금리, 대출, 계절)도 함께 움직여, 발표 때문이라고 단정할 수는 없습니다.
-      기준금리 날짜는 한국은행 ECOS 의 적용일이고, 대책은 발표일입니다. 9~12주가 아직 안 지난 칸은 비어 있습니다.</p></details>`;
+      기준금리 날짜는 한국은행 ECOS의 적용일이고, 대책은 발표일입니다. 9~12주가 아직 안 지난 칸은 비어 있습니다.</p></details>`;
 }
 pastSec();
 $("cyAsof").textContent = wkAsof;
@@ -1592,7 +1592,7 @@ function scoreCard() {
       cell: c => { const s = S(c), x = chg(s, 52), ph = phaseOf(CITY[c].code);
         return { v: pctL(x), vc: clsL(x), d: `1년 · 3개월 ${pctL(chg(s, 12))}`, i: ph && PHW[ph.key] ? `${PHW[ph.key]} 국면입니다(4주 평균 주간 ${pct(ph.now)}).` : "" }; },
       sp: () => sparkPair(...both(c => vals(S(c).slice(-53))), true),
-      what: "한국부동산원이 같은 아파트 표본의 시세를 매주 조사해, 기준 시점을 100으로 놓고 오르내림을 나타낸 지수입니다.",
+      what: "한국부동산원이 같은 아파트들의 시세를 매주 조사해, 기준 시점을 100으로 놓고 오르내림을 나타낸 지수입니다.",
       who: "한국부동산원 주간 아파트 가격동향입니다. 월요일 기준으로 조사해 목요일 14시에 발표합니다.",
       how: "한 주 변동은 0.0x% 단위라 이 화면은 최근 4주 평균 주간 변동률로 방향을 봅니다. ±0.01% 안이면 보합이고, 그 폭이 3개월 전보다 커졌는지 줄었는지로 확대와 둔화를 나눕니다.",
       care: "실제 거래 가격이 아니라 중개업소 시세를 조사한 값이라, 거래가 적을 때는 실제 거래와 차이가 날 수 있습니다.",
@@ -1659,7 +1659,7 @@ function scoreCard() {
       sp: () => sparkPair(...both(c => SIG[c].ma.slice(-24)), true),
       what: "한국부동산원이 집계한 아파트 매매 거래 건수입니다. 한 달 값이 들쭉날쭉해 3개월 평균으로 봅니다.",
       who: "한국부동산원이 매월 중순에 발표합니다. 거래 신고 기한이 30일이라 최근 달은 늦게 채워집니다.",
-      how: "가격이 오르는데 거래가 줄면 오름세가 이어지기 어렵고, 가격이 내려도 거래가 늘면 바닥을 다지는 신호로 보기도 합니다.",
+      how: "가격이 오르는데 거래가 줄면 상승세가 이어지기 어렵고, 가격이 내려도 거래가 늘면 바닥을 다지는 신호로 보기도 합니다.",
       care: "대출 규제나 연말·명절 같은 때에 따라 잠깐 크게 움직입니다.",
       chart: () => ({ monthly: true, series: two(ts(M("trade:seoul").slice(-60)), ts(M("trade:busan").slice(-60))), zero: true, yf: v => num(v), tf: v => `${num(v)}건`, label: "월간 아파트 매매 거래 건수" }) },
     { k: "unsold", n: "미분양", src: "국토교통부(한국은행 경제통계), 매월 말",
@@ -1680,7 +1680,7 @@ function scoreCard() {
       how: "높을수록 집값과 전셋값 차이가 작아 적은 돈으로 집을 살 수 있어 매매 수요로 이어지기도 합니다. 너무 높으면 집값이 내릴 때 보증금을 돌려받기 어려운 위험이 커집니다.",
       care: "지역 전체 평균이라 단지마다 차이가 큽니다.",
       chart: () => ({ monthly: true, series: [...two(ts(JR("seoul").slice(-60)), ts(JR("busan").slice(-60))), { name: "전국", pts: ts(M("jeonseRatio:national").slice(-60)), color: "--c-nat", thin: true }], yf: v => `${v}%`, tf: v => `${v.toFixed(1)}%`, label: "전세가율" }) },
-    { g: "돈", gs: "빌리는 비용과 갚는 부담" },
+    { g: "금리·자금", gs: "빌리는 비용과 갚는 부담" },
     { k: "afford", n: "월 상환액", src: "중위 가격 아파트, 절반을 30년 대출",
       cell: c => { const a = AFF[c], v = last(a), p = atAgo(a); return { v: has(v) ? `${num(v)}만 원` : "–", vc: "", d: has(p) ? `1년 전 ${num(p)}만 원, ${pctL((v / p - 1) * 100)}` : "" }; },
       sp: () => sparkPair(...both(c => vals(AFF[c].slice(-25))), true),
@@ -1706,7 +1706,7 @@ function scoreCard() {
       who: "한국은행 지역별 가계대출 통계로, 두 달쯤 뒤에 나옵니다.",
       how: "빨리 늘면 빚을 내 집을 사는 수요가 많다는 뜻이고, 대출 규제나 금리 인상 뒤에는 늘어나는 속도가 줄어듭니다. 작은 그래프는 1년 증가율, 큰 그래프는 한 달 증가액입니다.",
       care: "예금은행만 센 값이라 상호금융 같은 비은행 대출은 빠져 있습니다. 정책 발표일과 함께 보는 흐름은 '요즘 이슈'의 가계대출 흐름에 있습니다.",
-      chart: () => ({ monthly: true, series: two(ts(mdiff(LOAN.seoul).slice(-36)), ts(mdiff(LOAN.busan).slice(-36))), base: 0, yf: v => `${+v.toFixed(1)}조`, tf: v => joW(v * 1000, true), label: "주택관련대출 한 달 증가액(예금은행)" }) },
+      chart: () => ({ monthly: true, series: two(ts(mdiff(LOAN.seoul).slice(-36)), ts(mdiff(LOAN.busan).slice(-36))), base: 0, yf: v => `${v < 0 ? "−" : ""}${+Math.abs(v).toFixed(1)}조`, tf: v => joW(v * 1000, true), label: "주택관련대출 한 달 증가액(예금은행)" }) },
     { g: "누가 사나·월세", gs: "수요의 성격" },
     { k: "rentIdx", n: "월세", src: "한국부동산원 월세통합지수, 매월 중순",
       cell: c => { const r = RENT[c], x = yoyOf(last(r), atAgo(r)), md = last(M(`rentMed:${c}`)); return { v: pctL(x), vc: clsL(x), d: `1년${has(md) ? ` · 중위 월세 ${num(md / 10)}만 원` : ""}` }; },
@@ -1988,7 +1988,7 @@ function quad() {
   Object.entries(CITY).forEach(([k, c]) => {
     const p = QUAD[k], n = p.length;
     g += `<polyline class="trail" style="stroke:var(${c.col})" points="${p.map(q => `${X(q[1]).toFixed(1)},${Y(q[2]).toFixed(1)}`).join(" ")}"/>`;
-    p.forEach((q, i) => { if (i === n - 1) return; g += `<circle cx="${X(q[1]).toFixed(1)}" cy="${Y(q[2]).toFixed(1)}" r="3" style="fill:var(${c.col});opacity:${(0.25 + 0.6 * i / n).toFixed(2)}"><title>${c.nm} ${q[0]}: 집값 ${pct(q[1])}, 거래 ${pct(q[2], 0)}</title></circle>`; });
+    p.forEach((q, i) => { if (i === n - 1) return; g += `<circle cx="${X(q[1]).toFixed(1)}" cy="${Y(q[2]).toFixed(1)}" r="3" style="fill:var(${c.col});opacity:${(0.25 + 0.6 * i / n).toFixed(2)}"><title>${c.nm} ${q[0]}: 집값 ${cls(q[1], 1) === "flat" ? "보합" : pct(q[1], 1)}, 거래 ${pct(q[2], 0)}</title></circle>`; });
     const a = p[0], z = p[n - 1], zx = X(z[1]), zy = Y(z[2]), out = zx >= x0;
     g += `<text x="${X(a[1]).toFixed(1)}" y="${(Y(a[2]) - 7).toFixed(1)}" text-anchor="middle" class="lab-s">${a[0]}</text>`;
     g += `<circle cx="${zx.toFixed(1)}" cy="${zy.toFixed(1)}" r="7.5" style="fill:var(${c.col});stroke:var(--surface);stroke-width:2.5"><title>${c.nm} ${z[0]}</title></circle>`;
@@ -2407,7 +2407,7 @@ function issues() {
       (r.top || []).map(a => `<a href="${esc(a.u)}" target="_blank" rel="noopener">${esc(cleanT(a.t, a.s))} <small>${esc(a.s || "")}${a.d ? " · " + esc(a.d) : ""}</small></a>`).join("") + `</div></div>`; }).join("");
   $("newsBox").innerHTML = items.length ? `<ul class="news">` + items.map(i => `<li><a href="${esc(i.u)}" target="_blank" rel="noopener">${esc(cleanT(i.t, i.s))}</a><span class="src">${esc(i.s || "")} · ${esc(i.d || "")}</span>` +
     `<div class="chips">${(i.tp || []).filter(k => ISSUE.some(t => t.key === k)).map(k => `<span class="chip">${esc(TNAME[k])}</span>`).join("")}</div></li>`).join("") + `</ul>` : `<div class="note">최근 7일 기사가 없습니다.</div>`;
-  $("newsNote").textContent = `구글 뉴스 검색어는 ${((D.news.queries || {})[g] || [GN[g]]).join(", ")}입니다. 최근 7일 기사(${D.generated.slice(5, 10).replace("-", "/")} 수집)이고, 사건·사고 기사는 뺐습니다.`;
+  $("newsNote").textContent = `구글 뉴스 검색어는 ${((D.news.queries || {})[g] || [GN[g]]).join(", ")}입니다. 최근 7일 기사(${+D.generated.slice(5, 7)}/${+D.generated.slice(8, 10)} 수집)이고, 사건·사고 기사는 뺐습니다.`;
 }
 document.querySelectorAll("#isSeg button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("#isSeg button").forEach(x => x.classList.toggle("on", x === b)); IG = b.dataset.g; issues(); }));
@@ -2583,16 +2583,16 @@ $("terms").innerHTML = [
   ["화살표", "4주 평균 주간 변동률을 기울기로 나타냅니다. ±0.2%일 때 가장 가파릅니다."],
   ["시장 시계", "세로는 4주 평균 주간 변동률(위 상승, 아래 하락)이고, 가로는 3개월 전보다 그 폭이 커졌는지(왼쪽) 줄었는지(오른쪽)입니다. 보합과 폭 변화 없음 범위는 축 위에 놓습니다. 가운데에서 거리는 제곱근 눈금이라 작은 움직임도 보입니다."],
   ["4주 평균 주간 변동률", "최근 4주 동안 매주 변동률의 평균입니다. 한 주 값보다 덜 흔들려 흐름을 보기 좋습니다."],
-  ["추세 전환", "4주 평균 주간 변동률로 본 상승·보합·하락 상태가 바뀌어 3주 이상 이어진 경우. 2주째면 '확인 중'."],
+  ["추세 전환", "4주 평균 주간 변동률로 본 상승·보합·하락 상태가 바뀌어 3주 이상 이어진 경우입니다. 2주째면 '확인 중'으로 적습니다."],
   ["뉴스 주제·논조", "구글 뉴스 제목에 든 단어로 주제(정책·규제, 대출·금리 등)를 붙이고, 상승·하락 관련 단어 비율로 논조를 봅니다. 단어로 센 대략값입니다."],
   ["관련 지수", "화두 주제와 이어지는 지수의 지금 값입니다. 대출·금리에는 기준금리·주담대 금리·주택관련대출을, 전세·월세에는 전셋값·전세수급지수를, 거래·매수 심리에는 매수우위지수·거래량을 붙입니다. 공급·정비사업은 인허가, 청약·분양과 미분양·건설은 미분양, 세금은 매매가격 1년, 정책·규제는 가장 최근 대책 전과 지금의 4주 평균 주간 변동률입니다."],
-  ["시장 온도", "매수우위지수(50→0점, 150→100점), 전세수급지수(같은 방식), 집값 3개월 변동률(−3%→0점, +3%→100점), 거래량 1년 전 대비(−50%→0점, +50%→100점), 미분양 1년 전 대비(+50%→0점, −50%→100점)의 평균."],
+  ["시장 온도", "매수우위지수(50→0점, 150→100점), 전세수급지수(같은 방식), 집값 3개월 변동률(−3%→0점, +3%→100점), 거래량 1년 전 대비(−50%→0점, +50%→100점), 미분양 1년 전 대비(+50%→0점, −50%→100점)의 평균입니다."],
   ["지수별 읽는 법", "매매가격지수, 매수우위지수, 전세수급지수, 전망 CSI, 거래량, 미분양, 전세가율, 금리 같은 지수의 뜻과 읽는 법은 위 지수 현황판에서 줄을 누르면 열립니다."],
-  ["중위 가격 아파트로 환산", "그 달 중위 매매가격에 1년 지수 변동률을 적용한 어림값. 실제 거래가와 다를 수 있습니다."],
-  ["월 상환액", "그 달 중위 매매가의 절반을 그 달 주담대 금리로 30년 원리금 균등 상환할 때 매달 내는 돈. 대출 규제(LTV)는 반영하지 않은 비교용 수치."],
-  ["미분양 비율", "미분양 ÷ 주택 수(한국은행 ECOS 주택보유수, 해마다 갱신)."],
-  ["적정수요", `인구 × 0.5%(아실·부동산지인 방식, 인구는 행정안전부 주민등록 ${D.meta.population ? D.meta.population.asOf : ""}). 참고선으로만 사용합니다.`],
-  ["지도", "통계청 SGIS 행정구역 경계(2018, 공공누리 제1유형)를 줄여 그린 것. 한강·낙동강은 강 가운데를 지나는 구 경계를 따라 그렸습니다."]
+  ["중위 가격 아파트로 환산", "그 달 중위 매매가격에 1년 지수 변동률을 적용한 어림값입니다. 실제 거래가와 다를 수 있습니다."],
+  ["월 상환액", "그 달 중위 매매가의 절반을 그 달 주담대 금리로 30년 원리금 균등 상환할 때 매달 내는 돈입니다. 대출 규제(LTV)는 반영하지 않은 비교용 값입니다."],
+  ["미분양 비율", "미분양을 주택 수(한국은행 ECOS 주택보유수, 해마다 갱신)로 나눈 값입니다."],
+  ["적정수요", `인구의 0.5%입니다(아실·부동산지인 방식, 인구는 행정안전부 주민등록 ${D.meta.population ? D.meta.population.asOf : ""}). 참고선으로만 씁니다.`],
+  ["지도", "통계청 SGIS 행정구역 경계(2018, 공공누리 제1유형)를 줄여 그렸습니다. 한강·낙동강은 강 가운데를 지나는 구 경계를 따라 그렸습니다."]
 ].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
 // 다가오는 일정과 볼 점(2026-11-29 17차, 고도화 4단계): 일정마다 지금 값에 비춰 그 발표에서 무엇을 확인하는지 한 줄을 붙인다.
 // 화면 카드와 메일 일정 칸(SUMMARY.sched)이 같은 문장을 쓴다. 앞날을 단정하지 않고 '이 값이면 이렇게 된다', '지난 기록은 이랬다'만 적는다.
@@ -2622,7 +2622,8 @@ $("terms").innerHTML = [
   });
   // 월간 통계
   // 두 값을 나란히 적을 때는 소수 첫째 자리로 맞춘다(공통 규칙 4, 이 저장소 CLAUDE.md 의 목록 예외와 같게).
-  const p1 = x => cls(x, 1) === "flat" ? "보합" : pct(x, 1), a1 = x => pct(Math.abs(x), 1).replace("+", "");
+  // 10% 이상은 정수(공통 규칙 4, 위 카드의 −22%와 같게. 전에는 일정 칸만 −21.7%였다).
+  const dg = x => Math.abs(x) >= 9.95 ? 0 : 1, p1 = x => cls(x, 1) === "flat" ? "보합" : pct(x, dg(x)), a1 = x => pct(Math.abs(x), dg(x)).replace("+", "");
   const tr = ["seoul", "busan"].map(c => trchOf(c)), tk = lastKey(M("trade:seoul"));
   L.push({ k: "발표", n: "월간 주택가격동향·매매거래·월세(한국부동산원)", w: "매월 중순",
     why: "거래량과 실거래가격지수가 새로 나옵니다." + (tr.every(has) ? ` 지금 거래량(3개월 평균)을 1년 전과 견주면 서울 ${p1(tr[0])}, 부산 ${p1(tr[1])}입니다(${moL(tk)}까지).` : "") });
@@ -2642,7 +2643,7 @@ $("terms").innerHTML = [
   $("status").innerHTML = "자료 상태: " + Object.keys(D.status || {}).map(k => { const s = D.status[k];
     return s.ok ? `${esc(NM[k] || k)} 정상` : `<b class="bad">${esc(NM[k] || k)}: ${esc(s.note || "실패")}</b>`; }).join(", ");
 })();
-$("foot").innerHTML = `자료: 한국부동산원 R-ONE(주간·월간 아파트 통계, 매입자 거주지·연령, 월세), 한국은행 ECOS(금리·미분양·인허가·주택가격전망 CSI·주택 수), 행정안전부 주민등록 인구, 구글 뉴스. 지도: ${esc(G.src || "")}. 모두 인증키 없는 공개 자료이고 매일 두 번 다시 만듭니다. 투자 판단의 근거가 아니라 흐름을 보는 참고 화면입니다.`;
+$("foot").innerHTML = `자료: 한국부동산원 R-ONE(주간·월간 아파트 통계, 매입자 거주지·연령, 월세), 한국은행 ECOS(금리·미분양·인허가·주택가격전망 CSI·주택 수), 행정안전부 주민등록 인구, 구글 뉴스. 지도: ${esc(G.src || "")}. 모두 인증키 없는 공개 자료이고 하루 여러 번 다시 만듭니다. 투자 판단의 근거가 아니라 흐름을 보는 참고 화면입니다.`;
 
 // ---- 메일용: 요약 JSON 을 페이지에 남기고, #mailshot-이름 으로 열면 그 그림만 그린다(tools/weekly-mail.py 가 크롬으로 찍음)
 { const el = document.createElement("script"); el.type = "application/json"; el.id = "summary"; el.textContent = JSON.stringify(SUMMARY).replace(/</g, "\\u003c"); document.body.appendChild(el); }
