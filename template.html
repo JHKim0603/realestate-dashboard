@@ -87,9 +87,7 @@
   .seg button + button { border-left: 1px solid var(--border); }
   .seg button.on { background: var(--ink); color: var(--surface); }
   .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .row-w { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
-  @media (max-width: 980px) { .row3 { grid-template-columns: 1fr; } }
   @media (max-width: 860px) { .row2, .row-w { grid-template-columns: minmax(0, 1fr); } }
   .legend { display: flex; gap: 6px 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -234,9 +232,6 @@
   .mh-btns { display: flex; gap: 6px; flex-wrap: wrap; }
   .mh-note { font-size: 12px; color: var(--ink-3); margin-top: 8px; line-height: 1.55; }
   .sec-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  /* 더 볼 자료(탭) */
-  .xq { margin: -2px 2px 10px; font-size: 13px; color: var(--ink-3); }
-  .xq b { color: var(--ink-2); font-weight: 800; }
   .heat-chip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12.5px; font-weight: 750; border-radius: 999px; padding: 3px 11px; border: 1px solid var(--border); background: var(--surface); }
   .heat-chip b { font-size: 16px; font-weight: 850; font-variant-numeric: tabular-nums; }
   .heat-chip.h-r1, .heat-chip.h-r2, .heat-chip.h-r3 { color: var(--rise); border-color: color-mix(in srgb, var(--rise) 35%, var(--border)); }
@@ -441,15 +436,10 @@
   .tr-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .tr-h b { font-size: 15px; font-weight: 800; color: var(--cc); }
   .tr-h span { font-size: 12px; color: var(--ink-3); }
-  .spd, .brd { position: relative; }
-  .spd svg, .brd svg { display: block; width: 100%; overflow: visible; }
-  .spd .bar-u { fill: var(--rise); opacity: .55; } .spd .bar-d { fill: var(--fall); opacity: .55; }
-  .spd .ma { fill: none; stroke: var(--cc); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
-  .spd .gl { stroke: var(--grid); } .spd .zero { stroke: var(--ink-3); stroke-width: 1; }
-  .spd .ax, .brd .ax { font-size: 12px; fill: var(--ink-3); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-  .spd .lb { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .spd .ago { fill: var(--surface); stroke: var(--cc); stroke-width: 2; }
-  .spd .hair, .brd .hair { stroke: var(--ink-3); stroke-width: 1; }
+  .brd { position: relative; }
+  .brd svg { display: block; width: 100%; overflow: visible; }
+  .brd .ax { font-size: 12px; fill: var(--ink-3); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .brd .hair { stroke: var(--ink-3); stroke-width: 1; }
   .brd .u { fill: var(--rise-3); } .brd .f { fill: var(--zero); } .brd .d { fill: var(--fall-3); }
   .brd .lb { font-size: 12px; font-weight: 700; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
   .turns { display: flex; flex-direction: column; max-height: 430px; overflow-y: auto; }
@@ -517,8 +507,6 @@
   .tr2 em.more { color: var(--warn); font-weight: 800; }
   @media (max-width: 520px) { .tr2 { grid-template-columns: 84px minmax(0, 1fr) 36px 52px; } }
 
-  .spd .mk { stroke: var(--warn); stroke-dasharray: 2 3; stroke-width: 1; } .spd .mk.pol { stroke: var(--ink-2); }
-  .spd .mk-lb { font-size: 12px; fill: var(--warn); font-weight: 750; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; } .spd .mk-lb.pol { fill: var(--ink-2); }
   .brief li { grid-template-columns: 74px minmax(0, 1fr) !important; }
   .brief .dim { color: var(--ink-3); font-size: 12.5px; }
 
@@ -602,11 +590,11 @@
   .core-note { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); background: var(--surface); border: 1px dashed var(--ink-3); border-radius: 10px; padding: 7px 12px; margin: -6px 2px 14px; }
   .core-note[hidden] { display: none; }   /* display: flex 가 hidden 속성을 덮지 않게 */
   .core-note button { font: inherit; font-weight: 700; color: var(--ink); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
-  body.core #score, body.core #korea, body.core #maps, body.core #trend, body.core #phase, body.core #extra,
+  body.core #score, body.core #korea, body.core #maps, body.core #trend, body.core #phase,
   body.core #pastSig, body.core #pastEv, body.core #cycle .foldy, body.core #issues .is-flow, body.core #issues .hm-fold, body.core #issues .ln-card,
   body.core #more .foldy, body.core .h-sig .sig, body.core .h-sig .sg-l,
   body.core .jump a[href="#score"], body.core .jump a[href="#korea"], body.core .jump a[href="#maps"], body.core .jump a[href="#trend"],
-  body.core .jump a[href="#phase"], body.core .jump a[href="#extra"], body.core .jump a[href="#more"] { display: none; }
+  body.core .jump a[href="#phase"], body.core .jump a[href="#more"] { display: none; }
   body.core #issues .row2 { grid-template-columns: minmax(0, 1fr); }
 </style>
 </head>
@@ -621,9 +609,9 @@
   </header>
   <nav class="jump" aria-label="바로 가기">
     <a href="#now">지금 집값</a><a href="#cycle">국면과 흐름</a><a href="#past">과거와 비교</a><a href="#score">지수 현황판</a><a href="#issues">요즘 이슈</a><a href="#korea">전국 지도</a><a href="#maps">서울·부산 지도</a><a href="#trend">구별 흐름</a>
-    <a href="#phase">거래와 시장 온도</a><a href="#extra" data-x="supply">공급·미분양</a><a href="#extra" data-x="buyers">누가 사나·월세</a><a href="#extra" data-x="money">금리·자금</a><a href="#more">용어 풀이</a>
+    <a href="#phase">거래와 시장 온도</a><a href="#more">용어 풀이</a>
   </nav>
-  <div class="core-note" id="coreNote" hidden><span>핵심만 보는 중입니다. 지수 현황판, 지도, 구별 흐름, 거래와 시장 온도, 더 볼 자료, 신호별 표는 접었습니다.</span><button type="button" id="coreOff">모두 보기</button></div>
+  <div class="core-note" id="coreNote" hidden><span>핵심만 보는 중입니다. 지수 현황판, 지도, 구별 흐름, 거래와 시장 온도, 신호별 표는 접었습니다.</span><button type="button" id="coreOff">모두 보기</button></div>
 
   <section id="now">
     <nav class="today-ph" id="todayPh" aria-label="두 도시 결론"></nav>
@@ -717,7 +705,7 @@
   </section>
 
   <section id="trend">
-    <div class="sec-h"><h2>구별 흐름</h2><div class="sec-tools"><p id="trScaleT">주간 변동률과 상승·보합·하락 구 수, 두 도시 같은 눈금</p><div class="seg sc-seg" role="group" aria-label="그래프 눈금"><button type="button" data-s="same" class="on">두 도시 같게</button><button type="button" data-s="own">도시별로</button></div></div></div>
+    <div class="sec-h"><h2>구별 흐름</h2><p>상승·보합·하락 구·군 수(4주 평균 주간 변동률 기준). 주간 변동률 그래프는 위 '국면과 흐름'의 집값 흐름에 있습니다.</p></div>
     <div class="row2">
       <div class="card" id="trend-seoul"></div>
       <div class="card" id="trend-busan"></div>
@@ -737,37 +725,6 @@
       <div class="card"><div class="card-h"><div><h3>시장 온도 추이</h3><div class="q">월별 시장 온도(0~100), 배경 띠는 매수자와 매도자 중 누구에게 유리한 시장인지</div></div><div class="tools"><span class="asof" id="tmAsof"></span></div></div>
       <div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span></div>
       <div class="ch" id="tempCh"></div><div class="cap" id="tempCap"></div></div>
-    </div>
-  </section>
-
-  <section id="extra">
-    <div class="sec-h"><h2>더 볼 자료</h2><div class="seg" role="group" aria-label="더 볼 자료" id="xSeg"><button type="button" data-x="supply" class="on">공급·미분양</button><button type="button" data-x="buyers">누가 사나·월세</button><button type="button" data-x="money">금리·자금</button></div></div>
-    <div class="xp" id="supply" data-x="supply">
-    <p class="xq"><b>앞으로 나올 집, 안 팔린 집</b> · 인허가는 2~4년 뒤 입주 물량의 선행 지표</p>
-    <div class="row2">
-      <div class="card"><div class="card-h"><div><h3>연도별 주택 건설 인허가</h3><div class="q">회색 점선 = 연평균, 주황 점선 = 적정수요(인구 × 0.5%)</div></div><div class="tools"><span class="asof" id="yAsof"></span></div></div>
-        <div class="pair"><div class="seoul"><div class="pair-t">서울<span id="ybt-seoul"></span></div><div class="ch" id="yb-seoul" data-c="seoul"></div></div><div class="busan"><div class="pair-t">부산<span id="ybt-busan"></span></div><div class="ch" id="yb-busan" data-c="busan"></div></div></div>
-        <div class="cap">허가 → 착공 6개월~2년, 착공 → 입주 30~36개월. 적정수요는 참고선입니다(20년 평균 입주량이 더 잘 맞는다는 실무 의견도 있음). 올해 막대는 1월부터 누적한 값이라 옅게 표시했습니다.</div></div>
-      <div class="card"><div class="card-h"><div><h3>안 팔린 새 아파트(미분양)</h3><div class="q">최근 5년, 도시마다 세로축이 다름</div></div><div class="tools"><span class="asof" id="uAsof"></span></div></div>
-        <div class="pair"><div class="seoul"><div class="pair-t">서울<span id="ur-seoul"></span></div><div class="ch" id="unsold-seoul"></div></div><div class="busan"><div class="pair-t">부산<span id="ur-busan"></span></div><div class="ch" id="unsold-busan"></div></div></div>
-        <div class="cap" id="unsoldCap"></div></div>
-    </div>
-    </div>
-    <div class="xp" id="buyers" data-x="buyers" hidden>
-    <p class="xq"><b>누가 사고, 월세는 어떤가</b> · 매입자 거주지·연령(한국부동산원 월간)</p>
-    <div class="row3">
-      <div class="card"><div class="card-h"><div><h3>외지인 매입 비중</h3><div class="q">다른 시·도 거주자가 산 비율</div></div><div class="tools"><span class="asof" id="oAsof"></span></div></div><div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span></div><div class="ch" id="outCh"></div><div class="cap">오르면 다른 지역의 투자 수요가 들어온다는 신호로 봅니다.</div></div>
-      <div class="card"><div class="card-h"><div><h3>2030 매입 비중</h3><div class="q">20대 이하 + 30대가 산 비율</div></div><div class="tools"><span class="asof" id="aAsof"></span></div></div><div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span></div><div class="ch" id="youngCh"></div><div class="cap">높아지면 첫 집 수요(이른바 '영끌')가 늘었다는 뜻입니다.</div></div>
-      <div class="card"><div class="card-h"><div><h3>월세 지수</h3><div class="q">아파트 월세통합지수(2026.6 = 100)</div></div><div class="tools"><span class="asof" id="rAsof"></span></div></div><div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span></div><div class="ch" id="rentCh"></div><div class="cap" id="rentCap"></div></div>
-    </div>
-    </div>
-    <div class="xp" id="money" data-x="money" hidden>
-    <p class="xq"><b>금리와 자금 부담</b> · 대출 금리, 월 상환액, 전세가율</p>
-    <div class="row3">
-      <div class="card"><div class="card-h"><div><h3>대출 금리</h3><div class="q" id="rateQ"></div></div><div class="tools"><span class="asof" id="mtAsof"></span></div></div><div class="legend"><span><i style="border-color:var(--c-bronze)"></i>주담대(신규)</span><span><i class="dash" style="border-color:var(--c-nat)"></i>기준금리</span></div><div class="ch" id="rateCh"></div></div>
-      <div class="card"><div class="card-h"><div><h3>월 상환액</h3><div class="q">중위 가격 아파트, 집값의 절반을 30년 대출</div></div><div class="tools"><span class="asof" id="pyAsof"></span></div></div><div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span></div><div class="ch" id="payCh"></div><div class="cap">집값과 금리가 함께 오르면 빠르게 늘어납니다(대출 규제는 반영하지 않은 비교용 수치).</div></div>
-      <div class="card"><div class="card-h"><div><h3>집값 대비 전세(전세가율)</h3><div class="q">높을수록 전세를 끼고 사기 쉬워 집값을 떠받칩니다</div></div><div class="tools"><span class="asof" id="jAsof"></span></div></div><div class="legend"><span><i style="border-color:var(--c-seoul)"></i>서울</span><span><i style="border-color:var(--c-busan)"></i>부산</span><span><i style="border-color:var(--c-nat)"></i>전국</span></div><div class="ch" id="jrCh"></div></div>
-    </div>
     </div>
   </section>
 
@@ -1653,7 +1610,7 @@ function scoreCard() {
       how: "100보다 크면 오를 것으로 보는 가구가, 작으면 내릴 것으로 보는 가구가 많습니다. 집을 살지 말지 정하는 심리를 보여 줍니다.",
       care: "기대를 물은 값이라 실제 가격과 어긋나기도 합니다.",
       chart: () => ({ monthly: true, series: [{ name: "서울", pts: ts(CS("seoul").slice(-60)), color: "--c-seoul" }, { name: "6대 광역시", pts: ts(CS("busan").slice(-60)), color: "--c-busan" }], base: 100, tf: v => v.toFixed(0), label: "주택가격전망 CSI(100 = 오를 것과 내릴 것이 같음)" }) },
-    { g: "거래·공급", gs: "얼마나 사고팔고, 안 팔린 집이 얼마나 쌓였나" },
+    { g: "거래·공급", gs: "얼마나 사고팔고, 안 팔린 집과 앞으로 나올 집은 얼마나 되나" },
     { k: "trade", n: "거래량", src: "한국부동산원 월간, 매월 중순",
       cell: c => { const sg = SIG[c]; return { v: pct(sg.trch, 0), vc: cls(sg.trch, 0), d: `3개월 평균, 1년 전 대비${sg.ma.length ? ` · 월 ${num(sg.ma[sg.ma.length - 1])}건` : ""}` }; },
       sp: () => sparkPair(...both(c => SIG[c].ma.slice(-24)), true),
@@ -1671,6 +1628,19 @@ function scoreCard() {
       how: "늘면 새 아파트 공급이 수요보다 많다는 뜻이라 주변 집값에 부담이 되고, 줄면 그 반대입니다. 이 화면은 주택 수 대비 비율로 두 도시를 견줍니다.",
       care: "큰 단지 분양이 몰린 달에는 잠깐 늘었다가 계약이 진행되며 줄어듭니다.",
       chart: () => ({ monthly: true, series: two(ts(E("unsold.seoul").slice(-60)), ts(E("unsold.busan").slice(-60))), zero: true, yf: v => num(v), tf: v => `${num(v)}호`, label: "미분양 주택 수" }) },
+    // 인허가(2026-12-11): 전에는 '더 볼 자료' 탭의 카드였다. 펼치면 연도별 막대(ybars)를 그린다.
+    { k: "permits", n: "인허가", src: "국토교통부(한국은행 경제통계), 매월 말",
+      cell: c => { const a = E(`permits.${c}`), n = a.length; if (!n) return { v: "–", vc: "", d: "" };
+        const y = n >= 13 && a[n - 13][1] ? (a[n - 1][1] / a[n - 13][1] - 1) * 100 : null;
+        return { v: `${num(a[n - 1][1])}호`, vc: "", d: `${+a[n - 1][0].slice(5, 7)}월까지 누계${has(y) ? `, 작년 같은 기간 ${pct(y, 0)}` : ""}` }; },
+      sp: () => sparkPair(...both(c => yearsOf(c).filter(a => !a[2]).map(a => a[1])), false),
+      what: "주택 건설 인허가 물량입니다. 인허가가 난 집은 2~4년 뒤 입주 물량이 됩니다.",
+      who: "국토교통부 집계를 한국은행 경제통계시스템에서 받습니다. 연초부터 더한 누계로 나옵니다.",
+      how: "연평균(회색 점선)이나 적정수요(주황 점선, 인구의 0.5%)보다 적은 해가 이어지면 몇 년 뒤 입주 물량이 모자라 집값을 받치는 쪽으로, 많으면 누르는 쪽으로 봅니다.",
+      care: "허가 뒤 착공까지 6개월~2년, 착공 뒤 입주까지 30~36개월이 걸리고, 허가를 받고 짓지 않는 곳도 있습니다. 적정수요는 참고선입니다. 올해 막대는 1월부터 더한 값이라 옅게 칠합니다.",
+      draw: el => { el.innerHTML = ["seoul", "busan"].map(c => `<div class="${c}"><div class="pair-t">${CITY[c].nm}<span id="ybt-${c}"></span></div><div class="ch" id="yb-${c}" data-c="${c}"></div></div>`).join("");
+        el.classList.add("pair"); ybars("yb-seoul"); ybars("yb-busan"); },
+      legend: "막대 = 연도별 인허가, 회색 점선 = 연평균, 주황 점선 = 적정수요" },
     { k: "jeonseRatio", n: "전세가율", src: "한국부동산원 월간, 매월 중순",
       cell: c => { const a = JR(c), v = last(a), p = atAgo(a);
         return { v: has(v) ? `${v.toFixed(1)}%` : "–", vc: "", d: `${has(p) ? `1년 전 ${p.toFixed(1)}% · ` : ""}${ymL(lastKey(a) || "0000-00")}` }; },
@@ -1749,7 +1719,9 @@ function scoreCard() {
       `<div class="sc-x"><dl><div><dt>무엇인가</dt><dd>${esc(x.what)}</dd></div><div><dt>누가, 언제</dt><dd>${esc(x.who)}</dd></div><div><dt>어떻게 읽나</dt><dd>${esc(x.how)}</dd></div><div><dt>주의할 점</dt><dd>${esc(x.care)}</dd></div></dl><div style="min-width:0"><div class="sc-lg" id="scl-${x.k}"></div><div class="ch" id="scx-${x.k}"></div></div></div></details>`;
   }).join("");
   $("scoreCard").innerHTML = `<div class="sc-row sc-head"><div class="sc-k"><span class="sc-when">주간 지수는 매주 목요일 14시에 나옵니다. 다음은 ${nextThu()}입니다.</span></div><div class="seoul">서울</div><div class="busan">부산</div></div>` + H;
-  const drawX = k => { const x = IDX.find(o => o.k === k), el = $(`scx-${k}`); if (!x || !el) return; const o = x.chart();
+  const drawX = k => { const x = IDX.find(o => o.k === k), el = $(`scx-${k}`); if (!x || !el) return;
+    if (x.draw) { $(`scl-${k}`).textContent = x.legend || ""; x.draw(el); return; }
+    const o = x.chart();
     $(`scl-${k}`).innerHTML = o.series.map(s => `<span><i style="background:var(${s.color})${s.dash ? ";opacity:.6" : ""}"></i>${esc(s.name)}</span>`).join("") + (has(o.base) ? `<span>점선: ${o.base === 0 ? "0%" : o.base}</span>` : "");
     chart(el, { h: 220, hN: 190, padL: 46, ...o, ef: o.ef || o.tf }); };   // 선 끝 이름표는 값 형식(눈금 형식이면 4.98%가 5로 보였음)
   $("scoreCard").querySelectorAll("details.sc-d").forEach(d => {
@@ -2126,53 +2098,6 @@ function tipOn(el, Wd, n, X, xl, xr, html) {
   svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show); svg.addEventListener("pointerleave", hide);
 }
 const geomOf = (el, n, H) => { const Wd = Math.max(260, Math.round(el.clientWidth || 540)), PL = 46, PR = 96; return { Wd, H, PL, PR, X: i => PL + (i + 0.5) / n * (Wd - PL - PR), slot: (Wd - PL - PR) / n }; };
-function drawSpeed(el, dates, wk, m4, rng) {
-  if (later(el, () => drawSpeed(el, dates, wk, m4, rng))) return;
-  const n = wk.length, { Wd, H, PL, PR, X, slot } = geomOf(el, n, 170), PT = 28, PB = 20;
-  const all = rng || wk.concat(m4.filter(has)); let lo = Math.min(0, ...all), hi = Math.max(0, ...all);   // rng: 두 도시 같은 눈금
-  const step = niceStep((hi - lo) || 0.05, 4); lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step; if (hi === lo) hi = lo + step;
-  const Y = v => PT + (hi - v) / (hi - lo) * (H - PT - PB), bw = Math.max(1.4, slot * 0.66), dp = step >= 0.1 ? 1 : 2;
-  let g = "";
-  for (let v = lo; v <= hi + step / 1e6; v += step) { const vv = Math.abs(v) < step / 1e6 ? 0 : v, y = Y(vv).toFixed(1);
-    g += `<line x1="${PL}" x2="${Wd - PR}" y1="${y}" y2="${y}" class="gl"/><text x="${PL - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end" class="ax">${(vv > 0 ? "+" : "") + vv.toFixed(dp)}%</text>`; }
-  // 기준금리 변경·정책 발표 표시(이 1년 안에 있는 것만)
-  const t0 = tD(dates[0]), tEnd = tD(dates[n - 1]) + 7 * 864e5, grp = [], mkX = [];
-  MARKS.filter(m => m.t >= t0 && m.t <= tEnd).sort((a, b) => a.t - b.t).forEach(m => {
-    let i = dates.findIndex(d => tD(d) >= m.t); if (i < 0) i = n - 1;
-    const x = X(i) - slot / 2, last = grp[grp.length - 1]; mkX.push(x);
-    g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${PT - 8}" y2="${H - PB}" class="mk ${m.cls}"/>`;
-    if (last && last.cls === m.cls && i - last.i < 8) last.labs.push(m.label); else grp.push({ i, x, cls: m.cls, labs: [m.label] }); });
-  let lastLx = -1e9;
-  grp.forEach(o => { const same = o.cls === "rate" && o.labs.every(l => l[0] === o.labs[0][0]) && /^[▲▼]/.test(o.labs[0]);
-    const lab = o.cls === "rate" ? (same ? `기준금리 ${o.labs[0][0] === "▲" ? "인상" : "인하"} ${o.labs.map(l => l.slice(1)).join("→")}%` : "기준금리 " + o.labs.join("→")) : o.labs.join("→"), w = tw(lab, 12), x = Math.max(PL + w / 2, Math.min(Wd - PR - w / 2, o.x));
-    if (x - w / 2 > lastLx + 4) { g += `<text x="${x.toFixed(1)}" y="${PT - 12}" text-anchor="middle" class="mk-lb ${o.cls}">${esc(lab)}</text>`; lastLx = x + w / 2; } });
-  const y0 = Y(0);
-  wk.forEach((v, i) => { const y = Y(v); g += `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.8, Math.abs(y - y0)).toFixed(1)}" class="${v >= 0 ? "bar-u" : "bar-d"}"/>`; });
-  g += `<line x1="${PL}" x2="${Wd - PR}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" class="zero"/>`;
-  let p = "", pen = false; m4.forEach((v, i) => { if (!has(v)) { pen = false; return; } p += `${pen ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
-  g += `<path d="${p}" class="ma"/>`;
-  let lastX = -1e9; dates.forEach((d, i) => { if (i && d.slice(5, 7) === dates[i - 1].slice(5, 7)) return; const x = X(i); if (x - lastX < 42 || x < PL + 8) return; lastX = x;
-    const m = +d.slice(5, 7); g += `<text x="${x.toFixed(1)}" y="${H - 5}" text-anchor="middle" class="ax">${m === 1 ? d.slice(2, 4) + ".1" : m + "월"}</text>`; });
-  const ia = n - 14, iz = n - 1;
-  if (has(m4[ia])) {
-    // '3개월 전' 이름표는 기준금리·정책 점선과 겹치지 않는 자리를 고른다(위 가운데 → 오른쪽 위 → 왼쪽 위 → 아래 가운데).
-    const xa = X(ia), ya = Y(m4[ia]), lab = `3개월 전 ${pct(m4[ia])}`, w = tw(lab, 12);
-    const up1 = Math.max(PT + 2, ya - 9), up2 = Math.max(PT + 2, ya - 24);   // up2: 한 줄 더 위(좁은 화면에서 오른쪽 끝 이름표를 피할 때)
-    const cand = [[xa, up1, "middle"], [xa + 6, up1, "start"], [xa - 6, up1, "end"], [xa + 6, up2, "start"], [xa - 6, up2, "end"], [xa, ya + 20, "middle"]];
-    // 오른쪽 여백은 끝 이름표(4주 평균 값, Wd - PR + 10 부터)와 위아래로 18px 넘게 떨어져 있을 때만 다 쓴다.
-    const yz = has(m4[iz]) ? Y(m4[iz]) : -1e9;
-    const ok = ([x, y, an]) => { const a = an === "middle" ? x - w / 2 : an === "start" ? x : x - w, b = a + w, maxB = Math.abs(y - yz) > 18 ? Wd - 4 : Wd - PR + 8;
-      return a >= PL && b <= maxB && !mkX.some(m => m > a - 3 && m < b + 3); };
-    const [lx, ly, an] = cand.find(ok) || cand[0];
-    // 바탕색 테두리: 도시별 눈금에서는 막대가 커져 이름표가 막대 위에 놓일 수 있다(2026-11-28).
-    g += `<circle cx="${xa.toFixed(1)}" cy="${ya.toFixed(1)}" r="4" class="ago"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${an}" class="ax" style="paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${lab}</text>`;
-  }
-  const zc = cls(m4[iz]) === "up" ? "--rise" : cls(m4[iz]) === "down" ? "--fall" : "--ink-3";
-  g += `<circle cx="${X(iz).toFixed(1)}" cy="${Y(m4[iz]).toFixed(1)}" r="4.5" style="fill:var(--cc)"/><text x="${Wd - PR + 10}" y="${(Y(m4[iz]) + 1).toFixed(1)}" class="lb" style="fill:var(${zc})">${pct(m4[iz])}</text><text x="${Wd - PR + 10}" y="${(Y(m4[iz]) + 15).toFixed(1)}" class="ax">4주 평균</text>`;
-  g += `<line class="hair" y1="${PT}" y2="${H - PB}" visibility="hidden"/>`;
-  el.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" height="${H}" role="img" aria-label="주간 변동률과 4주 평균">${g}</svg><div class="tip" hidden></div>`;
-  tipOn(el, Wd, n, X, PL, Wd - PR, i => `<div>${dates[i]} 조사</div><div>주간 변동률 <b>${pct(wk[i])}</b> · 4주 평균 <b>${pct(m4[i])}</b></div>`);
-}
 function drawBreadth(el, br, dates) {
   if (later(el, () => drawBreadth(el, br, dates))) return;
   const n = dates.length, { Wd, H, PL, PR, X, slot } = geomOf(el, n, 62), PT = 2, PB = 2, bm = obj(br.map(r => [r.dt, r])), bw = Math.max(1.4, slot * 0.86), h = H - PT - PB;
@@ -2185,17 +2110,13 @@ function drawBreadth(el, br, dates) {
   el.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" height="${H}" role="img" aria-label="상승·보합·하락 구 수">${g}</svg><div class="tip" hidden></div>`;
   tipOn(el, Wd, n, X, PL, Wd - PR, i => { const r = bm[dates[i]]; return r ? `<div>${dates[i]} 조사</div><div>상승 <b>${r.u}</b> · 보합 <b>${r.f}</b> · 하락 <b>${r.d}</b></div>` : ""; });
 }
-// 두 도시 주간 변동률 그림의 같은 눈금(서울 ±0.4%, 부산 ±0.06%로 따로 잡혀 부산이 약 7배 크게 보였다, 2026-11-27)
-const TRNG = (() => { const v = []; Object.keys(CITY).forEach(c => { const sp = speedOf(CITY[c].code); v.push(...sp.wk.slice(-52), ...sp.m4.slice(-52).filter(has)); }); return v.length ? [Math.min(...v), Math.max(...v)] : null; })();
 function trendCard(city, el) {
   el = el || $(`trend-${city}`); if (!el) return;
   const c = CITY[city], sp = speedOf(c.code), n = 52, dates = sp.dates.slice(-n), m4 = sp.m4.slice(-n), N = DIST[city].length, unit = unitOf(city);
   const br = BR[city], b0 = br.length > 13 ? br[br.length - 14] : null;
   el.style.setProperty("--cc", `var(${c.col})`);
-  el.innerHTML = `<div class="tr-h"><b>${c.nm} 주간 변동률</b><span>막대는 주간 변동률, 선은 4주 평균, 점선은 기준금리 변경</span></div><div class="spd"></div>` +
-    `<div class="tr-h" style="margin-top:6px"><b style="font-size:13px">상승·보합·하락 ${unit} 수</b><span>${N}개 ${unit}, 빨강 상승 / 회색 보합 / 파랑 하락</span></div><div class="brd"></div>` +
+  el.innerHTML = `<div class="tr-h"><b>${c.nm} 상승·보합·하락 ${unit} 수</b><span>${N}개 ${unit}, 빨강 상승 / 회색 보합 / 파랑 하락</span></div><div class="brd"></div>` +
     `<div class="cap">${N}개 ${unit}${city === "busan" ? "을" : "를"} 4주 평균 주간 변동률로 나눠 센 수입니다.${b0 ? ` 3개월 전에는 상승 ${b0.u}곳, 보합 ${b0.f}곳, 하락 ${b0.d}곳이었습니다.` : ""}</div>`;
-  drawSpeed(el.querySelector(".spd"), dates, sp.wk.slice(-n), m4, SCALE === "own" ? null : TRNG);
   drawBreadth(el.querySelector(".brd"), br, dates);
 }
 const TRC = () => { trendCard("seoul"); trendCard("busan"); };
@@ -2205,7 +2126,6 @@ function scaleNotes() {
   const own = SCALE === "own";
   document.querySelectorAll(".sc-seg button").forEach(b => b.classList.toggle("on", b.dataset.s === SCALE));
   $("scScaleT").textContent = `줄을 누르면 읽는 법과 큰 그래프가 열립니다. 작은 그래프는 최근 1~2년 흐름이고, ${own ? "도시마다 눈금이 다릅니다" : "같은 줄의 두 도시는 같은 눈금입니다"}.`;
-  $("trScaleT").textContent = `주간 변동률과 상승·보합·하락 구 수, ${own ? "도시마다 눈금이 다름" : "두 도시 같은 눈금"}`;
   freshNote();
 }
 function setScale(v) {
@@ -2506,7 +2426,7 @@ brief("seoul"); brief("busan");
   SUMMARY.loan = { asof: ymL(t), mail: [m1, S[0], jS].filter(Boolean).join(" ") };
 })();
 
-// ---- 8. 공급·미분양 ---------------------------------------------------------------------------
+// ---- 8. 인허가 막대(지수 현황판 '인허가' 줄을 펼치면 그린다. 2026-12-11 전에는 '더 볼 자료' 탭의 카드) ----------
 function yearsOf(city) {
   const p = obj(E(`permits.${city}`)), ks = Object.keys(p).sort(); if (!ks.length) return [];
   const lk = ks[ks.length - 1], y1 = +lk.slice(0, 4), out = [];
@@ -2535,49 +2455,11 @@ function ybars(id) {
 }
 const YB = () => { ybars("yb-seoul"); ybars("yb-busan"); };
 YB(); VIS.push(YB);
-$("yAsof").textContent = mAsof(lastKey(E("permits.seoul")));
-["seoul", "busan"].forEach(c => {
-  chart(`unsold-${c}`, { h: 150, monthly: true, zero: true, end: false, padL: 44, tf: v => num(v) + "호", series: [{ name: `${CITY[c].nm} 미분양`, pts: ts(E(`unsold.${c}`).slice(-60)), color: CITY[c].col, area: true }] });
-  const u = last(E(`unsold.${c}`)); $(`ur-${c}`).textContent = has(HOUSES[c]) && has(u) ? `주택의 ${(u / HOUSES[c] * 100).toFixed(2)}%` : "";
-});
-$("uAsof").textContent = mAsof(lastKey(E("unsold.seoul")));
-{ const us = last(E("unsold.seoul")), ub = last(E("unsold.busan")), rS = us / HOUSES.seoul * 100, rB = ub / HOUSES.busan * 100;
-  $("unsoldCap").textContent = has(rS) && has(rB) ? `비율은 한국은행 주택 수(${HOUSES.seoulY}년: 서울 ${(HOUSES.seoul / 1e4).toFixed(1)}만, 부산 ${(HOUSES.busan / 1e4).toFixed(1)}만 호) 기준.${rS > 0 ? ` 부산 비율이 서울의 약 ${(rB / rS).toFixed(0)}배입니다.` : ""}` : ""; }
 
-// ---- 9. 누가 사나, 월세 -----------------------------------------------------------------------
+// ---- 9. 두 도시 선 묶음(지수 현황판 큰 그래프가 씀). '더 볼 자료' 탭 8개 그림은 현황판과 같은 지표라 2026-12-11 에 뺐다 ----
 const two = (a, b, o = {}) => [{ name: "서울", pts: a, color: "--c-seoul", ...o }, { name: "부산", pts: b, color: "--c-busan", ...o }];
-const pctF = v => v.toFixed(1) + "%";
-chart("outCh", { h: 190, monthly: true, end: false, padL: 36, yf: v => v + "%", tf: pctF, series: two(ts(BUY.seoul.out), ts(BUY.busan.out)) });
-chart("youngCh", { h: 190, monthly: true, end: false, padL: 36, yf: v => v + "%", tf: pctF, series: two(ts(BUY.seoul.young), ts(BUY.busan.young)) });
-chart("rentCh", { h: 190, monthly: true, end: false, padL: 36, base: 100, tf: v => v.toFixed(1), series: two(ts(RENT.seoul), ts(RENT.busan)) });
-$("oAsof").textContent = mAsof(lastKey(BUY.seoul.out)); $("aAsof").textContent = mAsof(lastKey(BUY.seoul.young)); $("rAsof").textContent = mAsof(lastKey(RENT.seoul));
-{ const a = last(M("rentMed:seoul")), b = last(M("rentMed:busan")); $("rentCap").textContent = has(a) && has(b) ? `중위 월세는 서울 ${num(a / 10)}만 원, 부산 ${num(b / 10)}만 원입니다(${ymL(lastKey(M("rentMed:seoul")))}).` : ""; }
 
-// ---- 10. 돈 사정 -----------------------------------------------------------------------------
-{ const mt = E("mortgage"), mch = mt.length > 12 ? mt[mt.length - 1][1] - mt[mt.length - 13][1] : null;
-  $("rateQ").textContent = mt.length ? `주담대(신규) ${last(mt).toFixed(2)}%${has(mch) ? `, 1년 ${mch >= 0 ? "+" : "−"}${Math.abs(mch).toFixed(2)}%p` : ""}` : "";
-  $("mtAsof").textContent = mAsof(lastKey(mt)); }
-chart("rateCh", { h: 190, monthly: true, end: false, padL: 38, yf: v => v + "%", tf: v => v.toFixed(2) + "%", series: [
-  { name: "기준금리", pts: ts(E("baseRate").slice(-60)), color: "--c-nat", dash: true }, { name: "주담대", pts: ts(E("mortgage").slice(-60)), color: "--c-bronze", area: true }] });
-chart("payCh", { h: 190, monthly: true, end: false, zero: true, padL: 44, yf: v => v + "만", tf: v => num(v) + "만 원", series: two(ts(AFF.seoul), ts(AFF.busan)) });
-chart("jrCh", { h: 190, monthly: true, end: false, padL: 38, yf: v => v + "%", tf: pctF, series: [
-  { name: "전국", pts: ts(M("jeonseRatio:national").slice(-60)), color: "--c-nat", thin: true }, ...two(ts(M("jeonseRatio:seoul").slice(-60)), ts(M("jeonseRatio:busan").slice(-60)))] });
-$("pyAsof").textContent = mAsof(lastKey(AFF.seoul)); $("jAsof").textContent = mAsof(lastKey(M("jeonseRatio:seoul")));
-// 더 볼 자료: 공급·미분양 / 누가 사나·월세 / 금리·자금을 탭 하나로 묶었다(휴대폰에서 화면 약 19장 분량이라, 2026-11-28).
-// 숨어 있던 탭의 그림은 폭을 몰라 기본 폭으로 그려 두었으므로 탭을 열 때 다시 그린다.
-function showX(k, go) {
-  let p = null;
-  document.querySelectorAll("#xSeg button").forEach(b => b.classList.toggle("on", b.dataset.x === k));
-  document.querySelectorAll(".xp").forEach(x => { x.hidden = x.dataset.x !== k; if (!x.hidden) p = x; });
-  if (!p) return;
-  CH.forEach(c => { if (p.contains(c.el)) draw(c); }); if (k === "supply") YB();
-  if (go) $("extra").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-document.querySelectorAll("#xSeg button").forEach(b => b.addEventListener("click", () => showX(b.dataset.x)));
-document.querySelectorAll(".jump a[data-x]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); showX(a.dataset.x, true); }));
-{ const h = location.hash.slice(1); if (["supply", "buyers", "money"].includes(h)) showX(h, true); }
-
-// ---- 11. 용어·일정·자료 상태 -------------------------------------------------------------------
+// ---- 10. 용어·일정·자료 상태 -------------------------------------------------------------------
 $("terms").innerHTML = [
   ["큰 글자(국면)", "최근 4주 평균 주간 변동률이 ±0.01% 안이면 보합, 밖이면 상승이나 하락입니다. 그 값이 3개월 전보다 0.02%p 넘게 커지면 확대, 줄면 둔화, 그 사이면 지속입니다. 3개월 전과 방향이 다르면 전환입니다."],
   ["화살표", "4주 평균 주간 변동률을 기울기로 나타냅니다. ±0.2%일 때 가장 가파릅니다."],
