@@ -17,6 +17,10 @@ on:
     - cron: '13 17 * * *'    # KST 02:13
     - cron: '17 5 * * *'    # KST 14:17
     - cron: '43 21 * * *'   # KST 06:43
+    # 2026-12-11: 밤 예약이 모두 밀리거나 빠진 날을 위한 아침 예비 슬롯(work-dashboard 와 같은 시각). 08:00 이 지나 시작하면 바로 보낸다.
+    - cron: '12 20 * * *'   # KST 05:12
+    - cron: '06 22 * * *'   # KST 07:06
+    - cron: '23 23 * * *'   # KST 08:23
     - cron: '37 7,10,13 * * 4'   # KST 목 16:37, 19:37, 22:37
     - cron: '7 0 * * 5'     # KST 금 09:07
   workflow_dispatch:
@@ -208,6 +212,8 @@ jobs:
         run: |
           mkdir -p _site
           cp dashboard.html _site/index.html
+          # 홈 화면 앱 설정과 아이콘(2026-12-11). 공개해도 되는 파일만 고른다.
+          cp manifest.webmanifest _site/ && cp -r icons _site/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

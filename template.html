@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>부동산 시장 Dashboard</title>
+<!-- 탭 아이콘·휴대폰 홈 화면 아이콘·카카오톡 링크 미리보기(2026-12-11). 아이콘 파일은 icons/ 에 있고 Pages 에 함께 올린다. -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="부동산 대시보드">
+<meta name="description" content="서울·부산 아파트값 국면과 흐름, 금리·대출·공급 지표, 요즘 이슈를 하루 한 번 모아 보는 부동산 시장 참고용 대시보드.">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="부동산 시장 Dashboard">
+<meta property="og:description" content="서울·부산 아파트값 국면과 흐름, 금리·대출·공급 지표를 하루 한 번 모아 보는 참고용 대시보드.">
+<meta property="og:image" content="https://jhkim0603.github.io/realestate-dashboard/icons/icon-512.png">
+<meta property="og:locale" content="ko_KR">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -2547,6 +2560,7 @@ if (MS) {
 // ---- 핵심만 보기(2026-12-06, 18차, 점검 6번) ---------------------------------------------------------------------
 // 휴대폰 화면이 18,000px 넘게 길었다(지수 현황판 3,200px, 요즘 이슈 2,800px). 켜면 결론 카드, 국면과 흐름, 과거와 비교(도시 카드),
 // 핵심 이슈와 다가오는 일정, 자료 상태만 남긴다. 고른 값은 이 브라우저에만 기억한다. 접힌 구역으로 가는 링크를 누르면 모두 보기로 돌아간다.
+// 2026-12-11: 고른 적이 없으면 휴대폰(폭 700px 이하)은 핵심만 보기로 시작한다. 세 대시보드가 같은 이름·같은 기본값을 쓴다.
 const CORE_KEY = "re-core-v1";
 function setCore(on, save) {
   document.body.classList.toggle("core", on);
@@ -2557,7 +2571,8 @@ function setCore(on, save) {
   if (!on) { CH.forEach(c => { if (c.el.isConnected && (far(c.el) || c.el.clientWidth)) draw(c); }); VIS.forEach(f => f()); }
 }
 if (!MS && $("coreBtn")) {
-  let on = false; try { on = localStorage.getItem(CORE_KEY) === "1"; } catch (e) { /* 저장소를 못 쓰면 모두 보기 */ }
+  let saved = null; try { saved = localStorage.getItem(CORE_KEY); } catch (e) { /* 저장소를 못 쓰면 화면 폭으로 정한다 */ }
+  const on = saved !== null ? saved === "1" : matchMedia("(max-width: 700px)").matches;
   if (on) { setCore(true, false); const t = location.hash && document.getElementById(location.hash.slice(1)); if (t && !t.getClientRects().length) setCore(false, false); }
   $("coreBtn").addEventListener("click", () => setCore(!document.body.classList.contains("core"), true));
   $("coreOff").addEventListener("click", () => setCore(false, true));
