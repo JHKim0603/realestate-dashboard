@@ -620,7 +620,7 @@ def issue_news_block():
             body += (f'<div style="font-size:13.5px;line-height:1.5;margin:4px 0"><a href="{esc(i["u"])}" style="color:{INK};text-decoration:none">{esc(t_)}</a> '
                      f'<span style="color:{INK3};font-size:12px">{esc(i.get("s", ""))} · {esc(i.get("d", ""))}</span></div>')
     body += (f'<div style="font-size:12px;color:{INK3};margin-top:8px;line-height:1.6">구글 뉴스에서 서울, 부산, 전국 정책 기사를 검색했고 사건·사고 기사는 뺐습니다. '
-             f'주제는 제목의 단어로 센 대략값이고, 관련 지수는 그 주제와 이어지는 지수의 지금 값입니다. 그림의 위 칸은 주간 변동률이고, 아래 칸은 그 주에 직전 4주 평균보다 가장 많이 늘어난 주제입니다. '
+             f'주제는 제목의 단어로 센 대략값이고, 관련 수치는 그 주제와 이어지는 지표의 지금 값입니다. 그림의 위 칸은 주간 변동률이고, 아래 칸은 그 주에 직전 4주 평균보다 가장 많이 늘어난 주제입니다. '
              f'검색어에 \'전세\'가 들어 있어 전세·월세 기사는 어느 주에나 많이 잡힙니다.</div>')
     return sec("요즘 이슈") + card(body)
 

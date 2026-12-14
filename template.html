@@ -663,7 +663,7 @@
   </section>
 
   <section id="issues">
-    <div class="sec-h"><h2>요즘 이슈</h2><p>뉴스 주제와 관련 지수, 가계대출, 다가오는 일정. 뉴스는 구글 뉴스 제목을 주제별로 센 결과입니다(한 주 = 월~일).</p></div>
+    <div class="sec-h"><h2>요즘 이슈</h2><p>뉴스 주제와 관련 수치, 가계대출, 다가오는 일정. 뉴스는 구글 뉴스 제목을 주제별로 센 결과입니다(한 주 = 월~일).</p></div>
     <div class="card">
       <div class="card-h"><div class="k-head" id="isHead"></div>
         <div class="tools"><span class="asof" id="isAsof"></span><div class="seg" role="group" aria-label="뉴스 묶음" id="isSeg"><button type="button" data-g="seoul" class="on">서울</button><button type="button" data-g="busan">부산</button><button type="button" data-g="nation">전국·정책</button></div></div></div>
@@ -781,7 +781,10 @@ const lastKey = a => a && a.length ? a[a.length - 1][0] : null;
 const M = k => D.monthly[k] || [], E = k => D.ecos[k] || [];
 const obj = a => Object.fromEntries(a);
 const mshift = (t, k) => { let y = +t.slice(0, 4), m = +t.slice(5, 7) + k; while (m < 1) { y--; m += 12; } while (m > 12) { y++; m -= 12; } return `${y}-${String(m).padStart(2, "0")}`; };
-const ymL = t => `${t.slice(0, 4)}.${+t.slice(5, 7)}`;
+// 연월은 '2026년 10월'(공통 규칙 4, 업무 대시보드 dayLabel 과 같은 꼴. 2026-12-14 표현 점검: 전에는 '2026.10').
+const ymL = t => `${t.slice(0, 4)}년 ${+t.slice(5, 7)}월`;
+// 'yyyy-MM-dd' → '6/15(월)', 올해가 아니면 '2025년 6/15(월)'(업무 대시보드 dayLabel 과 같은 꼴, 2026-12-14: 흐름 띠 설명이 '2026-06-15'였음).
+const wkDay = t => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ""); if (!m) return t || ""; const d = new Date(+m[1], m[2] - 1, +m[3]); return (+m[1] !== new Date().getFullYear() ? m[1] + "년 " : "") + (+m[2]) + "/" + (+m[3]) + "(" + "일월화수목금토"[d.getDay()] + ")"; };
 const chg = (a, n) => a.length > n ? (a[a.length - 1][1] / a[a.length - 1 - n][1] - 1) * 100 : null;
 const yoyOf = (a, b) => has(a) && has(b) && b ? (a / b - 1) * 100 : null;
 const cum = (a, n) => { const s = a.slice(-(n + 1)), b = s[0][1]; return s.map(([d, v]) => [tD(d), (v / b - 1) * 100]); };
@@ -1281,7 +1284,10 @@ function notesOf(city) {
   const up = streak(wk, true), dn = streak(wk, false), unit = city === "busan" ? "구·군" : "구", N = DIST[city].length;
   const con = ph ? [CON[ph.key](ph), groupLine(city, ph)].filter(Boolean).join(" ") : "";
   // 근거 한 줄(2026-11-28): '94주 연속 상승 · 4주 평균 …'처럼 가운뎃점으로 잇지 않고 문장으로(공통 규칙 3).
-  const ev = ph ? `${up >= 2 ? `${up}주 연속 상승했고` : dn >= 2 ? `${dn}주 연속 하락했고` : `이번 주는 ${pct(chg(s, 1))}이고`}, 4주 평균 주간 변동률은 <b>${pct(ph.now)}</b>입니다(3개월 전 ${pct(ph.ago)}).` : "";
+  // 이번 주 값을 함께 적어 국면(4주 평균)과 주간 연속 기록의 기준이 달라 보이지 않게 한다(2026-12-14 표현 점검: '보합' 아래 '2주 연속 하락했고'가
+  // 숫자 없이 나와 서로 어긋나 보였음. 부동산원 보도·기사처럼 '이번 주 −0.05%로 2주 연속 하락').
+  const w1 = chg(s, 1), w1T = has(w1) ? `이번 주 ${pct(w1)}로 ` : "";
+  const ev = ph ? `${up >= 2 ? `${w1T}${up}주 연속 상승했고` : dn >= 2 ? `${w1T}${dn}주 연속 하락했고` : `이번 주는 ${pct(w1)}이고`}, 4주 평균 주간 변동률은 <b>${pct(ph.now)}</b>입니다(3개월 전 ${pct(ph.ago)}).` : "";
   const wow = [], watch = [];
   // 지난주와 비교 1) 국면이 바뀌었으면 그것부터
   const turned = ph && pp && ph.key !== pp.key;
@@ -1294,7 +1300,9 @@ function notesOf(city) {
     const lit = Math.abs(d) < 0.005 ? "조금 " : "";
     const v = turned ? "" : sa !== sb ? `${STN[sb]}에서 ${STN[sa]}${joRo(STN[sa])} 바뀌었습니다` : pct(a) === pct(b) ? "지난주와 같습니다"
       : sa > 0 ? `상승폭이 ${lit}${d < 0 ? "줄었습니다" : "커졌습니다"}` : sa < 0 ? `하락폭이 ${lit}${d < 0 ? "커졌습니다" : "줄었습니다"}` : "보합권입니다";
-    wow.push(`4주 평균 주간 변동률 ${pct(b)} → <b>${pct(a)}</b>${v ? `, ${v}` : ""}.`);
+    // 명사로 끝나는 줄('… +0.02% → −0.01%.')을 문장으로(공통 규칙 3, 2026-12-14 표현 점검).
+    wow.push(pct(a) === pct(b) ? `4주 평균 주간 변동률은 <b>${pct(a)}</b>로 지난주와 같습니다.`
+      : `4주 평균 주간 변동률은 ${pct(b)}에서 <b>${pct(a)}</b>로 ${v || "바뀌었습니다"}.`);
   }
   // 3) 상태(상승·보합·하락)가 바뀐 구
   const now = { 1: 0, 0: 0, "-1": 0 }, was = { 1: 0, 0: 0, "-1": 0 }, moved = { 1: [], 0: [], "-1": [] };
@@ -1475,7 +1483,7 @@ function pastSec() {
     const c12 = P.same.map(o => o.c12), c26 = P.same.map(o => o.c26);
     const q = (a, k) => pct(quant(a, k), 1);
     const eps = P.eps.length ? `<div class="pa-h">비슷했던 최근 시기와 그 12주 뒤</div><ul class="pa-ep">${P.eps.map(e => {
-      const span = ymL(e.from) === ymL(e.to) ? ymL(e.from) : `${ymL(e.from)}~${ymL(e.to)}`;
+      const span = ymL(e.from) === ymL(e.to) ? ymL(e.from) : e.from.slice(0, 4) === e.to.slice(0, 4) ? `${ymL(e.from).replace(/월$/, "")}~${+e.to.slice(5, 7)}월` : `${ymL(e.from)}~${ymL(e.to)}`;
       return `<li><span>${span}</span><span>${e.after ? `${esc(e.after.word)} · <span class="${clsL(e.after.c12)}">${pctLZ(e.after.c12)}</span>` : "12주가 아직 안 지남"}</span></li>`; }).join("")}</ul>` : "";
     return `<div class="card" style="--cc:var(${c.col})"><div class="card-h"><div><h3><span style="color:var(${c.col})">${c.nm}</span> 지금 '${esc(PHW[P.cur])}'</h3>
         <div class="q">${P.from} 같은 국면이었던 ${S.N}주, 그 12주(약 3개월) 뒤</div></div><span class="asof">${wkAsof}</span></div>
@@ -2155,7 +2163,7 @@ let TK = "all";
 const SCN = { seoul: "서울", busan: "부산", nation: "시·도" };
 function stateStrip(code) {
   const sp = speedOf(code), d = sp.dates.slice(-26), st = sp.m4.slice(-26).map(stOf);
-  return `<span class="strip" aria-hidden="true">${st.map((v, i) => `<i class="s${v === null ? "n" : v}" title="${d[i]} ${v === null ? "" : STN[v]}"></i>`).join("")}</span>`;
+  return `<span class="strip" aria-hidden="true">${st.map((v, i) => `<i class="s${v === null ? "n" : v}" title="${wkDay(d[i])} ${v === null ? "" : STN[v]}"></i>`).join("")}</span>`;
 }
 function turnsList() {
   const rows = TLIST.filter(r => TK === "all" || r.sc === TK);
@@ -2310,7 +2318,7 @@ function issueIdx(g, k) {
 }
 const pickOf = st => [...st.rise, ...st.rows.filter(r => !st.rise.includes(r))].slice(0, 3);
 const idxHtml = (g, k) => { const it = issueIdx(g, k);
-  return it.length ? `<div class="hx"><div class="hxk">관련 지수</div>${it.map(o => `<div class="hxr"><span>${esc(o.n)}</span><b>${esc(o.v)}</b><em>${esc(o.s)}</em></div>`).join("")}</div>` : ""; };
+  return it.length ? `<div class="hx"><div class="hxk">관련 수치</div>${it.map(o => `<div class="hxr"><span>${esc(o.n)}</span><b>${esc(o.v)}</b><em>${esc(o.s)}</em></div>`).join("")}</div>` : ""; };
 const newsTx = r => { const dv = has(r.dv) ? Math.round(r.dv) : null;
   return `기사 비중이 ${r.v.toFixed(0)}%${dv === null ? "입니다." : dv >= 1 ? `로 직전 4주 평균보다 ${dv}%p 늘었습니다.` : dv <= -1 ? `로 직전 4주 평균보다 ${-dv}%p 줄었습니다.` : "로 직전 4주 평균과 비슷합니다."}`; };
 // 이번 주 화두 3개: 직전 4주 평균보다 늘어난 주제를 먼저, 나머지는 많이 나온 순. 주제마다 최근 7일 기사 1건.
@@ -2401,7 +2409,7 @@ brief("seoul"); brief("busan");
 { const grp = {}; TLIST.filter(r => r.date >= T13 && r.lv >= 1).forEach(r => { const k = `${r.date}|${r.sc}|${r.from}|${r.to}`; (grp[k] = grp[k] || { ...r, names: [] }).names.push(r.name); });
   SUMMARY.turns = Object.values(grp).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 12).map(r => ({ date: `${wkL(r.date)}주`, sc: r.sc, names: r.names.join("·"), from: STN[r.from], to: STN[r.to], fresh: r.fresh })); }
 ["seoul", "busan", "nation"].forEach(g => { const st = IS[g]; if (st) SUMMARY.issues[g] = { name: GN[g], week: wkR(st.cur.w), n: st.n, line: issueLine(g),
-  key: pickOf(st).map(r => { const it = issueIdx(g, r.k); return { name: r.name, news: newsTx(r), idx: it.length ? `관련 지수는 ${it.map(o => o.m).join(", ")}입니다.` : "" }; }),
+  key: pickOf(st).map(r => { const it = issueIdx(g, r.k); return { name: r.name, news: newsTx(r), idx: it.length ? `관련 수치는 ${it.map(o => o.m).join(", ")}입니다.` : "" }; }),
   top: st.rows.slice(0, 5).map(r => ({ name: r.name, v: Math.round(r.v), dv: has(r.dv) ? Math.round(r.dv) : null })), up: has(st.up) ? Math.round(st.up) : null, dn: has(st.dn) ? Math.round(st.dn) : null }; });
 
 // 가계대출 흐름(2026-11-29 17차, 고도화 4단계): 한 달 증감과 최근 1년·그 전 1년 증가율 표, 가장 최근 규제 강화 대책 전후 3개월의
@@ -2420,7 +2428,7 @@ brief("seoul"); brief("busan");
     : `최근 1년 증가율을 그 전 1년과 견주면 ${seg.map(([a, m, e], i) => `${nm(a)}${J(a)} ${i === seg.length - 1 ? e.replace(/^그 전 1년(보다|과) /, "") : m}`).join(", ")}.`];
   // 가장 최근 규제 강화 대책 전후 3개월(대책이 나온 달은 뺌)의 서울 한 달 평균 증감
   const so = obj(LOAN.seoul), dm = m => has(so[m]) && has(so[mshift(m, -1)]) ? so[m] - so[mshift(m, -1)] : null;
-  const all3 = a => a.every(has) ? avg(a) : null, rngL = (a, b) => a.slice(0, 4) === b.slice(0, 4) ? `${ymL(a)}~${+b.slice(5, 7)}` : `${ymL(a)}~${ymL(b)}`;
+  const all3 = a => a.every(has) ? avg(a) : null, rngL = (a, b) => a.slice(0, 4) === b.slice(0, 4) ? `${ymL(a).replace(/월$/, "")}~${+b.slice(5, 7)}월` : `${ymL(a)}~${ymL(b)}`;
   const pol = [...(D.meta.policies || [])].filter(p => p.kind === "강화").sort((a, b) => a.date < b.date ? 1 : -1).find(p => has(dm(mshift(p.date.slice(0, 7), 3))));
   if (pol) { const pm = pol.date.slice(0, 7), bf = all3([-3, -2, -1].map(k => dm(mshift(pm, k)))), af = all3([1, 2, 3].map(k => dm(mshift(pm, k))));
     if (has(bf) && has(af)) S.push(`${pol.label} 대책 전 3개월(${rngL(mshift(pm, -3), mshift(pm, -1))}) 서울은 한 달 평균 ${joW(bf)} ${bf >= 0 ? "늘었고" : "줄었고"}, 대책 뒤 3개월(${rngL(mshift(pm, 1), mshift(pm, 3))})은 한 달 평균 ${joW(af)} ${af >= 0 ? "늘었습니다" : "줄었습니다"}.`); }
@@ -2483,7 +2491,7 @@ $("terms").innerHTML = [
   ["4주 평균 주간 변동률", "최근 4주 동안 매주 변동률의 평균입니다. 한 주 값보다 덜 흔들려 흐름을 보기 좋습니다."],
   ["추세 전환", "4주 평균 주간 변동률로 본 상승·보합·하락 상태가 바뀌어 3주 이상 이어진 경우입니다. 2주째면 '확인 중'으로 적습니다."],
   ["뉴스 주제·논조", "구글 뉴스 제목에 든 단어로 주제(정책·규제, 대출·금리 등)를 붙이고, 상승·하락 관련 단어 비율로 논조를 봅니다. 단어로 센 대략값입니다."],
-  ["관련 지수", "화두 주제와 이어지는 지수의 지금 값입니다. 대출·금리에는 기준금리·주담대 금리·주택관련대출을, 전세·월세에는 전셋값·전세수급지수를, 거래·매수 심리에는 매수우위지수·거래량을 붙입니다. 공급·정비사업은 인허가, 청약·분양과 미분양·건설은 미분양, 세금은 매매가격 1년, 정책·규제는 가장 최근 대책 전과 지금의 4주 평균 주간 변동률입니다."],
+  ["관련 수치", "화두 주제와 이어지는 지표의 지금 값입니다. 대출·금리에는 기준금리·주담대 금리·주택관련대출을, 전세·월세에는 전셋값·전세수급지수를, 거래·매수 심리에는 매수우위지수·거래량을 붙입니다. 공급·정비사업은 인허가, 청약·분양과 미분양·건설은 미분양, 세금은 매매가격 1년, 정책·규제는 가장 최근 대책 전과 지금의 4주 평균 주간 변동률입니다."],
   ["시장 온도", "매수우위지수(50→0점, 150→100점), 전세수급지수(같은 방식), 집값 3개월 변동률(−3%→0점, +3%→100점), 거래량 1년 전 대비(−50%→0점, +50%→100점), 미분양 1년 전 대비(+50%→0점, −50%→100점)의 평균입니다."],
   ["지수별 읽는 법", "매매가격지수, 매수우위지수, 전세수급지수, 전망 CSI, 거래량, 미분양, 전세가율, 금리 같은 지수의 뜻과 읽는 법은 위 지수 현황판에서 줄을 누르면 열립니다."],
   ["중위 가격 아파트로 환산", "그 달 중위 매매가격에 1년 지수 변동률을 적용한 어림값입니다. 실제 거래가와 다를 수 있습니다."],
